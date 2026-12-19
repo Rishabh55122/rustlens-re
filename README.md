@@ -8,6 +8,7 @@ answers the first questions you ask before opening a disassembler:
 
 - What format and architecture is this?
 - What sections does it have, and which look packed or encrypted?
+- Which libraries does it link, what does it import, and what does it export?
 - What strings, URLs, API endpoints, paths, and messages are inside?
 - Was it probably written in Rust, and what is the evidence?
 - What is its SHA-256 fingerprint?
@@ -19,6 +20,11 @@ RustLens only **reads** the file. It never executes the analyzed program.
 - **ELF, Windows PE, and Mach-O parsing** — header details, entry point,
   architecture, sections, flags, and per-section entropy. Malformed or
   truncated files produce a partial report instead of crashing.
+- **Import/export parsing** — PE import, delay-load import, and export
+  tables (including ordinal imports and forwarded exports); ELF dynamic
+  symbols and `DT_NEEDED` libraries, even when section headers are stripped;
+  Mach-O linked dylibs, symbol table, and dyld export trie. Imports are
+  grouped by library in the report.
 - **Container detection** — APK, JAR, ZIP, WebAssembly, PDF, PNG/JPEG/GIF,
   and gzip by magic bytes.
 - **String extraction** — ASCII and UTF-16LE, deduplicated with occurrence
@@ -56,8 +62,8 @@ The binary is created at `target/release/rustlens`
 # Analyze a Windows executable
 rustlens app.exe
 
-# Analyze a Linux/macOS binary, show more strings
-rustlens ./my-app --max-strings 200
+# Analyze a Linux/macOS binary, show more strings and symbols
+rustlens ./my-app --max-strings 200 --max-symbols 500
 
 # JSON report for scripts or diffing two versions
 rustlens sample.apk --json > report.json
@@ -74,6 +80,7 @@ rustlens app.exe --all-strings
 | `--json` | Print a JSON report | off |
 | `--min-string <n>` | Minimum string length to extract | `4` |
 | `--max-strings <n>` | Maximum strings to show | `80` |
+| `--max-symbols <n>` | Maximum imports/exports to show | `100` |
 | `--all-strings` | File order instead of most-informative first | off |
 | `--hex <n>` | Bytes of hex preview (`0` hides it) | `256` |
 | `-h`, `--help` | Show help | |
@@ -90,20 +97,32 @@ RustLens RE report
 ==================
 
 File:         ./target/release/rustlens
-Size:         595.4 KiB (609736 bytes)
-SHA-256:      03d37031f2a73a53f4ffa58e522088e2c39d664b0d68a2358be0cf242ce2751a
-Entropy:      6.362 bits/byte (medium - typical of compiled code and mixed data)
+Size:         650.4 KiB (666040 bytes)
+SHA-256:      212061368fe85e226bae5d2bc659e799db088edfcd03425d944068c020b674ce
+Entropy:      6.373 bits/byte (medium - typical of compiled code and mixed data)
 Format:       ELF 64-bit shared object / PIE executable
 Architecture: x86_64
-  entry point: 0x9520
+  entry point: 0x9f10
   section headers: 33
 
 Sections
 --------
 name                         offset         size  entropy  flags
-.text                           0x6050       403771    6.354  AX PROGBITS
-.rodata                         0x69000        35144    6.254  A PROGBITS
+.text                           0x6050       449963    6.341  AX PROGBITS
+.rodata                         0x74000        36056    6.269  A PROGBITS
 ...
+
+Libraries, imports, and exports
+-------------------------------
+Linked libraries (3): libgcc_s.so.1, libm.so.6, libc.so.6
+Imports: 66
+  (library not recorded per symbol) (66):
+    _Unwind_Backtrace
+    __libc_start_main
+    abort
+    calloc
+    ...
+Exports: 0
 
 Rust indicators
 ---------------
@@ -118,7 +137,7 @@ Score: 18 (likely a Rust binary)
 src/
   main.rs     CLI argument parsing and file handling
   lib.rs      Analysis pipeline, entropy, Rust indicators
-  formats.rs  ELF / PE / Mach-O header and section parsing
+  formats.rs  ELF / PE / Mach-O headers, sections, imports, exports
   strings.rs  ASCII + UTF-16LE extraction, classification, demangling
   hash.rs     Dependency-free SHA-256
   report.rs   Text and JSON report rendering
@@ -135,7 +154,10 @@ RustLens is a **triage** tool, not a decompiler:
 
 - It does not disassemble code or recover source code. For that, use the
   report to decide where to look in Ghidra, Binary Ninja, Hopper, or JADX.
-- It does not yet parse import/export tables or symbol tables.
+- ELF does not record which library provides each imported symbol, so ELF
+  imports are listed together with the `DT_NEEDED` libraries separately.
+  Mach-O fat (multi-architecture) binaries are identified but their slices
+  are not parsed yet.
 - String categories and the Rust score are explainable hints, not proof.
   A stripped, packed, or obfuscated binary may show very little.
 - Entropy suggests packing/compression; it does not prove it.
@@ -144,7 +166,7 @@ RustLens is a **triage** tool, not a decompiler:
 
 ## Roadmap
 
-- [ ] Import/export tables and symbol listing for PE, ELF, and Mach-O
+- [x] Import/export tables and symbol listing for PE, ELF, and Mach-O
 - [ ] Crate-name extraction from Cargo registry paths
 - [ ] YARA-style string rules (`--rules rules.txt`)
 - [ ] Diff mode: compare two versions of an app (`rustlens diff old new`)
@@ -163,9 +185,9 @@ Do not use it to bypass licensing, DRM, or access controls.
 cargo test
 ```
 
-17 tests cover SHA-256 known answers, entropy bounds, string extraction and
-classification, symbol demangling, ELF/PE parsing, truncated-file safety,
-and the CLI end to end.
+20 tests cover SHA-256 known answers, entropy bounds, string extraction and
+classification, symbol demangling, ELF/PE/Mach-O parsing including synthetic
+import/export tables, truncated-file safety, and the CLI end to end.
 
 ## License
 

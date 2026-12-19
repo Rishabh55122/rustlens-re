@@ -10,6 +10,7 @@ pub struct ReportOptions {
     pub max_strings: usize,
     pub all_strings: bool,
     pub hex_bytes: usize,
+    pub max_symbols: usize,
 }
 
 impl Default for ReportOptions {
@@ -18,6 +19,7 @@ impl Default for ReportOptions {
             max_strings: 80,
             all_strings: false,
             hex_bytes: 256,
+            max_symbols: 100,
         }
     }
 }
@@ -124,19 +126,19 @@ fn next_steps(analysis: &Analysis) -> Vec<&'static str> {
     let kind = analysis.format.kind.as_str();
     if kind.starts_with("ELF") {
         vec![
-            "Inspect imports/symbols with: readelf -Ws <file>  |  nm -D <file>",
+            "Start from interesting imports above; cross-check with readelf -Ws <file> if needed.",
             "Open it in Ghidra or Binary Ninja and start from the entry point and main.",
             "Trace behaviour safely in a VM with strace/ltrace if you are allowed to run it.",
         ]
     } else if kind.starts_with("Windows PE") {
         vec![
-            "Inspect imports/exports with a PE viewer (PE-bear, CFF Explorer) or dumpbin.",
-            "Open it in Ghidra or Binary Ninja; check the import table before reading code.",
+            "Start from interesting imports/exports above; cross-check with PE-bear or dumpbin if needed.",
+            "Open it in Ghidra or Binary Ninja and follow calls to the imported APIs.",
             "Run it only in an isolated VM, and watch file/registry/network activity.",
         ]
     } else if kind.starts_with("Mach-O") {
         vec![
-            "Inspect load commands and symbols with: otool -L <file>  |  nm <file>",
+            "Start from interesting imports/exports above; cross-check with otool -L <file> if needed.",
             "Open it in Ghidra, Hopper, or Binary Ninja and follow __text from the entry point.",
         ]
     } else if kind.contains("APK") {
@@ -156,6 +158,122 @@ fn next_steps(analysis: &Analysis) -> Vec<&'static str> {
             "Check the strings and hex preview above for format clues, then identify the container.",
         ]
     }
+}
+
+fn display_symbol_name(name: &str) -> String {
+    match crate::strings::demangle_legacy(name) {
+        Some(demangled) if demangled != name => format!("{demangled}  ({name})"),
+        _ => name.to_string(),
+    }
+}
+
+fn render_symbols(analysis: &Analysis, options: &ReportOptions) -> String {
+    let format = &analysis.format;
+    if format.libraries.is_empty() && format.imports.is_empty() && format.exports.is_empty() {
+        return String::new();
+    }
+    let mut out = String::new();
+    out.push_str("\nLibraries, imports, and exports\n-------------------------------\n");
+    if !format.libraries.is_empty() {
+        out.push_str(&format!(
+            "Linked libraries ({}): {}\n",
+            format.libraries.len(),
+            format.libraries.join(", ")
+        ));
+    }
+
+    out.push_str(&format!("Imports: {}\n", format.imports.len()));
+    if format.imports.is_empty() {
+        out.push_str("  (none found)\n");
+    } else {
+        // Group by library, preserving the sorted order from parsing.
+        let mut groups: Vec<(&str, Vec<&crate::formats::Import>)> = Vec::new();
+        for import in &format.imports {
+            match groups.iter_mut().find(|(lib, _)| *lib == import.library) {
+                Some((_, items)) => items.push(import),
+                None => groups.push((&import.library, vec![import])),
+            }
+        }
+        let mut shown = 0usize;
+        for (library, items) in &groups {
+            if shown >= options.max_symbols {
+                break;
+            }
+            let label = if library.is_empty() {
+                "(library not recorded per symbol)"
+            } else {
+                library
+            };
+            out.push_str(&format!("  {label} ({}):\n", items.len()));
+            for import in items {
+                if shown >= options.max_symbols {
+                    break;
+                }
+                let mut tags = Vec::new();
+                if let Some(ordinal) = import.ordinal {
+                    tags.push(format!("ordinal {ordinal}"));
+                }
+                if let Some(address) = import.address {
+                    tags.push(format!("IAT 0x{address:x}"));
+                }
+                if import.delay_load {
+                    tags.push("delay-load".to_string());
+                }
+                let suffix = if tags.is_empty() {
+                    String::new()
+                } else {
+                    format!(" [{}]", tags.join(", "))
+                };
+                out.push_str(&format!(
+                    "    {}{}\n",
+                    truncate(&display_symbol_name(&import.name), 180),
+                    suffix
+                ));
+                shown += 1;
+            }
+        }
+        if format.imports.len() > shown {
+            out.push_str(&format!(
+                "  ... ({} more imports; raise --max-symbols to see more)\n",
+                format.imports.len() - shown
+            ));
+        }
+    }
+
+    out.push_str(&format!("Exports: {}\n", format.exports.len()));
+    if format.exports.is_empty() {
+        out.push_str("  (none found)\n");
+    } else {
+        for export in format.exports.iter().take(options.max_symbols) {
+            let mut tags = Vec::new();
+            if let Some(ordinal) = export.ordinal {
+                tags.push(format!("ordinal {ordinal}"));
+            }
+            if let Some(address) = export.address {
+                tags.push(format!("0x{address:x}"));
+            }
+            if let Some(forwarder) = &export.forwarder {
+                tags.push(format!("forwards to {forwarder}"));
+            }
+            let suffix = if tags.is_empty() {
+                String::new()
+            } else {
+                format!(" [{}]", tags.join(", "))
+            };
+            out.push_str(&format!(
+                "  {}{}\n",
+                truncate(&display_symbol_name(&export.name), 180),
+                suffix
+            ));
+        }
+        if format.exports.len() > options.max_symbols {
+            out.push_str(&format!(
+                "  ... ({} more exports; raise --max-symbols to see more)\n",
+                format.exports.len() - options.max_symbols
+            ));
+        }
+    }
+    out
 }
 
 pub fn render_text(
@@ -208,6 +326,8 @@ pub fn render_text(
             ));
         }
     }
+
+    out.push_str(&render_symbols(analysis, options));
 
     out.push_str("\nRust indicators\n---------------\n");
     let verdict = if analysis.indicators.likely_rust {
@@ -355,6 +475,78 @@ pub fn render_json(
         .collect();
     out.push_str(&sections.join(", "));
     out.push_str("],\n");
+
+    out.push_str(&format!(
+        "  \"libraries\": [{}],\n",
+        analysis
+            .format
+            .libraries
+            .iter()
+            .map(|lib| format!("\"{}\"", json_escape(lib)))
+            .collect::<Vec<_>>()
+            .join(", ")
+    ));
+
+    let shown_imports: Vec<String> = analysis
+        .format
+        .imports
+        .iter()
+        .take(options.max_symbols)
+        .map(|import| {
+            format!(
+                "{{\"library\": \"{}\", \"name\": \"{}\", \"ordinal\": {}, \"address\": {}, \"delay_load\": {}}}",
+                json_escape(&import.library),
+                json_escape(&import.name),
+                import
+                    .ordinal
+                    .map(|value| value.to_string())
+                    .unwrap_or_else(|| "null".to_string()),
+                import
+                    .address
+                    .map(|value| value.to_string())
+                    .unwrap_or_else(|| "null".to_string()),
+                import.delay_load
+            )
+        })
+        .collect();
+    out.push_str(&format!(
+        "  \"imports\": {{\"total\": {}, \"shown\": {}, \"items\": [{}]}},\n",
+        analysis.format.imports.len(),
+        shown_imports.len(),
+        shown_imports.join(", ")
+    ));
+
+    let shown_exports: Vec<String> = analysis
+        .format
+        .exports
+        .iter()
+        .take(options.max_symbols)
+        .map(|export| {
+            format!(
+                "{{\"name\": \"{}\", \"ordinal\": {}, \"address\": {}, \"forwarder\": {}}}",
+                json_escape(&export.name),
+                export
+                    .ordinal
+                    .map(|value| value.to_string())
+                    .unwrap_or_else(|| "null".to_string()),
+                export
+                    .address
+                    .map(|value| value.to_string())
+                    .unwrap_or_else(|| "null".to_string()),
+                export
+                    .forwarder
+                    .as_ref()
+                    .map(|value| format!("\"{}\"", json_escape(value)))
+                    .unwrap_or_else(|| "null".to_string())
+            )
+        })
+        .collect();
+    out.push_str(&format!(
+        "  \"exports\": {{\"total\": {}, \"shown\": {}, \"items\": [{}]}},\n",
+        analysis.format.exports.len(),
+        shown_exports.len(),
+        shown_exports.join(", ")
+    ));
 
     out.push_str(&format!(
         "  \"rust_indicators\": {{\"score\": {}, \"likely_rust\": {}, \"evidence\": [{}]}},\n",

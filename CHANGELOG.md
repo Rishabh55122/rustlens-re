@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 - 2026-12-19
+
+- Import/export parsing for all three executable formats:
+  - PE: import table, delay-load imports, ordinal imports, export table
+    with ordinals and forwarded exports.
+  - ELF: dynamic symbol imports/exports and `DT_NEEDED` libraries, via
+    section headers or the dynamic table when sections are stripped.
+  - Mach-O: linked dylibs, symbol-table imports/exports with library
+    ordinals, and the dyld export trie.
+- Reports group imports by library and show linked libraries, import and
+  export counts, ordinals, addresses, and forwarders in text and JSON.
+- New `--max-symbols` option (default 100).
+- 20 tests, including synthetic ELF/PE/Mach-O import/export tables.
+
 ## 0.1.0 - 2026-12-19
 
 First release.

@@ -1,7 +1,7 @@
 //! RustLens: first-pass reverse-engineering triage for binaries and app files.
 //!
 //! The library identifies common executable/container formats, parses ELF,
-//! PE, and Mach-O headers and sections, extracts ASCII/UTF-16LE strings,
+//! PE, and Mach-O headers, sections, imports, and exports, extracts ASCII/UTF-16LE strings,
 //! classifies useful hints (URLs, endpoints, paths, Rust evidence), and
 //! reports SHA-256 plus Shannon entropy. It has zero external dependencies.
 
