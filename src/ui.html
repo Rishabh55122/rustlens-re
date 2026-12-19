@@ -5,43 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RustLens — see inside any app file</title>
 <style>
-  :root{--bg:#0b1020;--panel:#121a33;--panel2:#0f1730;--line:#24315e;--text:#e8ecf8;
-    --muted:#9aa7c7;--accent:#ffb020;--accent2:#4cc2ff;--good:#3ddc84;--bad:#ff6b6b;--radius:16px}
+  :root{--bg:#0a0a0b;--panel:#151517;--panel2:#101012;--line:#2a2a2e;--text:#f5f1ea;
+    --muted:#a8a29a;--accent:#f2d5a7;--accent2:#8ec5e8;--good:#7fd08c;--bad:#ff8a7a;--radius:18px}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    background:radial-gradient(1000px 500px at 80% -10%,#1b2a5e 0%,var(--bg) 55%);
+    background:radial-gradient(900px 480px at 88% -12%,rgba(242,213,167,.14) 0%,transparent 55%),
+      radial-gradient(700px 420px at -10% 105%,rgba(242,213,167,.08) 0%,transparent 55%),var(--bg);
     color:var(--text);min-height:100vh}
-  header{max-width:1100px;margin:0 auto;padding:28px 20px 8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--accent),#ff7a18);
-    display:grid;place-items:center;font-size:24px;color:#14100a;font-weight:800}
-  h1{margin:0;font-size:28px}.tag{color:var(--muted);margin:2px 0 0}
-  .badge{margin-left:auto;color:var(--good);border:1px solid #1f4d37;background:#0d2419;
-    padding:6px 12px;border-radius:999px;font-size:13px}
-  nav{max-width:1100px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}
-  nav button{background:var(--panel);color:var(--muted);border:1px solid var(--line);
-    padding:10px 18px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:600}
-  nav button.active{background:var(--accent);color:#14100a;border-color:var(--accent)}
-  main{max-width:1100px;margin:0 auto;padding:18px 20px 60px}
+  .layout{display:flex;min-height:100vh}
+  aside{width:262px;flex:0 0 262px;border-right:1px solid var(--line);padding:26px 18px;
+    display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:30px;padding:0 6px}
+  .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#f7e3bd,var(--accent));
+    display:grid;place-items:center;font-size:23px;color:#17130c;font-weight:800}
+  .brand span{font-size:21px;font-weight:700}
+  aside button{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:none;
+    color:var(--text);border:1px solid transparent;padding:12px 14px;border-radius:13px;
+    cursor:pointer;font-size:16px}
+  aside button:hover{background:#1b1b1e}
+  aside button.active{background:linear-gradient(90deg,rgba(242,213,167,.22),rgba(242,213,167,.08));
+    border-color:rgba(242,213,167,.45);font-weight:700}
+  aside .sep{border-top:1px solid var(--line);margin:16px 4px}
+  aside .spacer{flex:1}
+  .local-card{border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--panel2)}
+  .local-card b{color:var(--good);font-weight:600}
+  .local-card div{color:var(--muted);font-size:13px;margin-top:2px}
+  .content{flex:1;min-width:0;padding:34px 42px 50px;max-width:1280px}
+  header{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  h1{margin:0;font-size:36px;letter-spacing:.2px}.tag{color:var(--muted);margin:7px 0 0;font-size:16px}
+  .badge{margin-left:auto;color:#cfe8d2;border:1px solid #2c4a34;background:#12241a;
+    padding:9px 16px;border-radius:999px;font-size:14px}
+  nav{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 20px}
+  nav button{background:#171719;color:var(--text);border:1px solid var(--line);
+    padding:13px 24px;border-radius:14px;cursor:pointer;font-size:16px;font-weight:600}
+  nav button.active{background:var(--accent);color:#17130c;border-color:var(--accent)}
+  main{padding:0}
+  @media(max-width:860px){.layout{flex-direction:column}
+    aside{width:auto;flex:none;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center}
+    .brand{margin:0 10px 0 0}aside button{width:auto}.local-card{display:none}
+    .content{padding:22px 18px 40px}h1{font-size:29px}}
   .tab{display:none}.tab.active{display:block}
   .drop{border:2px dashed var(--line);border-radius:var(--radius);background:var(--panel2);
     padding:38px 20px;text-align:center;cursor:pointer;transition:.15s}
-  .drop:hover,.drop.over{border-color:var(--accent);background:#16204a}
+  .drop:hover,.drop.over{border-color:var(--accent);background:#191713}
   .drop .big{font-size:19px;font-weight:700}
   .drop .small{color:var(--muted);margin-top:6px;font-size:14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:16px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
   .card h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
   .num{font-size:26px;font-weight:800}.sub{color:var(--muted);font-size:13px;word-break:break-all}
-  .meter{height:10px;background:#0a0f22;border-radius:99px;overflow:hidden;margin-top:8px}
+  .meter{height:10px;background:#26262a;border-radius:99px;overflow:hidden;margin-top:8px}
   .meter>div{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--bad))}
   table{width:100%;border-collapse:collapse;font-size:14px}
-  td,th{padding:7px 8px;border-bottom:1px solid #1c2850;text-align:left;vertical-align:top}
+  td,th{padding:9px 10px;border-bottom:1px solid #232327;text-align:left;vertical-align:top}
   th{color:var(--muted);font-weight:600}
   .mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}
-  .chip{display:inline-block;background:#1a2650;border:1px solid var(--line);color:var(--accent2);
+  .chip{display:inline-block;background:#1d1d20;border:1px solid var(--line);color:var(--accent2);
     border-radius:999px;padding:2px 9px;font-size:12px;margin:1px 2px}
   .chip.url{color:var(--good)}.chip.sensitive-keyword{color:var(--bad)}
-  input[type=text],select,textarea{width:100%;background:#0a0f22;color:var(--text);
+  input[type=text],select,textarea{width:100%;background:#0d0d0f;color:var(--text);
     border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px}
   label{display:block;margin:12px 0 6px;color:var(--muted);font-size:14px;font-weight:600}
   .btn{background:var(--accent);color:#14100a;border:0;border-radius:11px;padding:12px 20px;
@@ -52,34 +74,49 @@
   .msg{margin-top:14px;padding:13px 15px;border-radius:12px;display:none;white-space:pre-wrap}
   .msg.ok{display:block;background:#0d2419;border:1px solid #1f4d37}
   .msg.err{display:block;background:#2a1116;border:1px solid #5e2430}
-  .msg.info{display:block;background:#101d42;border:1px solid var(--line)}
+  .msg.info{display:block;background:#1c1a15;border:1px solid var(--line)}
   .scroll{max-height:420px;overflow:auto}
   .added{color:var(--good)}.removed{color:var(--bad)}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:760px){.two{grid-template-columns:1fr}}
   .hint{color:var(--muted);font-size:13px;margin-top:8px}
   .clickable{cursor:pointer}.clickable:hover{color:var(--accent)}
-  footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:13px}
+  footer{padding:26px 0 0;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
+<div class="layout">
+<aside>
+  <div class="brand"><div class="logo">R</div><span>RustLens</span></div>
+  <button data-tab="analyze" class="active">⌕&nbsp; Analyze</button>
+  <button data-tab="diff">⧉&nbsp; Compare Files</button>
+  <button data-tab="patch">⚒&nbsp; Patch</button>
+  <button data-tab="ai">✦&nbsp; AI Assistant</button>
+  <div class="sep"></div>
+  <button data-tab="history">◷&nbsp; History</button>
+  <button data-tab="settings">⚙&nbsp; Settings</button>
+  <button data-tab="about">ⓘ&nbsp; About</button>
+  <div class="spacer"></div>
+  <div class="local-card"><b>🔒 Local only</b><div>Files never leave this computer</div></div>
+</aside>
+<div class="content">
 <header>
-  <div class="logo">R</div>
-  <div><h1>RustLens</h1>
-  <p class="tag">See inside any app file — analyse, compare, patch, ask AI.</p></div>
-  <div class="badge">🔒 Local only · files never leave this computer</div>
+  <div><h1 id="page-title">Analyze File</h1>
+  <p class="tag" id="page-sub">Inspect any app file — detect patterns, extract strings, and get a quick, clear summary.</p></div>
+  <div class="badge">🔒 Local only · Files never leave this computer</div>
 </header>
 <nav>
-  <button data-tab="analyze" class="active">🔍 Analyze</button>
-  <button data-tab="diff">⚖️ Compare two files</button>
-  <button data-tab="patch">🛠️ Patch</button>
-  <button data-tab="ai">🤖 AI assistant</button>
+  <button data-tab="analyze" class="active">⌕ Analyze</button>
+  <button data-tab="diff">⧉ Compare Two Files</button>
+  <button data-tab="patch">⚒ Patch</button>
+  <button data-tab="ai">✦ AI Assistant</button>
 </nav>
 <main>
   <section id="tab-analyze" class="tab active">
     <div class="drop" id="drop-a">
+      <div style="font-size:40px;line-height:1;margin-bottom:12px">⤒</div>
       <div class="big">Drop an app file here, or click to choose</div>
-      <div class="small">.exe · .dll · .so · .apk · any binary — it is only read, never run</div>
+      <div class="small">.exe &nbsp;.dll &nbsp;.so &nbsp;.apk &nbsp;·&nbsp; any binary &nbsp;|&nbsp; read-only, never run</div>
       <input type="file" id="file-a" hidden>
     </div>
     <div class="msg" id="analyze-msg"></div>
@@ -156,9 +193,39 @@
       The AI proposes; RustLens validates; nothing is written until you apply.</p>
     </div>
   </section>
+  <section id="tab-history" class="tab">
+    <div class="card"><h3>Files opened this session</h3>
+      <div id="history-list"><p class="sub">Nothing yet — drop a file in Analyze.</p></div>
+      <p class="hint">History lives only in this page. Closing the tab clears it.</p>
+    </div>
+  </section>
+  <section id="tab-settings" class="tab">
+    <div class="card"><h3>Settings</h3>
+      <label>Default AI model</label>
+      <input type="text" id="settings-model" placeholder="openrouter/free">
+      <p class="hint">Used by the AI Assistant tab. Free models end with <span class="mono">:free</span>;
+      <span class="mono">openrouter/free</span> picks a free model automatically.
+      Your API key stays in the <span class="mono">OPENROUTER_API_KEY</span> environment variable — never typed here.</p>
+      <label>Server</label>
+      <p class="sub">Running locally on 127.0.0.1 with a private session token.
+      Start options: <span class="mono">rustlens ui --port &lt;n&gt; --no-open</span></p>
+    </div>
+  </section>
+  <section id="tab-about" class="tab">
+    <div class="card"><h3>About RustLens</h3>
+      <p>A zero-dependency Rust tool for first-pass reverse-engineering triage:
+      analyse PE / ELF / Mach-O / APK and other binaries, compare versions,
+      patch strings safely, and ask an AI assistant what to change.</p>
+      <p class="sub">Version 0.7.1 · MIT licence ·
+      <a href="https://github.com/Rishabh55122/rustlens-re" style="color:var(--accent)">github.com/Rishabh55122/rustlens-re</a></p>
+      <p class="hint">Only analyse and patch software you own or are authorised to modify.</p>
+    </div>
+  </section>
 </main>
 <footer>RustLens UI runs on 127.0.0.1 only, with a private session token.
 Close this tab and press Ctrl+C in the terminal to stop it.</footer>
+</div>
+</div>
 <script>
 const token = new URLSearchParams(location.search).get("token") || "";
 const $ = id => document.getElementById(id);
@@ -166,14 +233,34 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g,
   c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let aiPatch = null, haveOld = false, haveNew = false;
 
-document.querySelectorAll("nav button").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    btn.classList.add("active");
-    $("tab-" + btn.dataset.tab).classList.add("active");
-  };
+const PAGE_TITLES = {
+  analyze: ["Analyze File", "Inspect any app file — detect patterns, extract strings, and get a quick, clear summary."],
+  diff: ["Compare Two Files", "Drop the old and new versions to see exactly what changed."],
+  patch: ["Patch File", "Change text inside the file safely — preview first, download a patched copy."],
+  ai: ["AI Assistant", "Describe your idea in plain words. The AI proposes, RustLens validates."],
+  history: ["History", "Files you opened in this session."],
+  settings: ["Settings", "AI model and local server options."],
+  about: ["About RustLens", "What this tool does, and where it lives."]
+};
+function switchTab(tab) {
+  document.querySelectorAll("[data-tab]").forEach(b =>
+    b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  $("tab-" + tab).classList.add("active");
+  const [title, sub] = PAGE_TITLES[tab] || PAGE_TITLES.analyze;
+  $("page-title").textContent = title;
+  $("page-sub").textContent = sub;
+}
+document.querySelectorAll("[data-tab]").forEach(btn => {
+  btn.onclick = () => switchTab(btn.dataset.tab);
 });
+const historyItems = [];
+function recordHistory(name) {
+  historyItems.unshift(name + " — " + new Date().toLocaleTimeString());
+  $("history-list").innerHTML = historyItems
+    .map(item => `<p class="mono">${esc(item)}</p>`).join("");
+}
+$("settings-model").oninput = e => { $("ai-model").value = e.target.value; };
 function showMsg(id, kind, text) {
   const el = $(id); el.className = "msg " + kind; el.textContent = text;
 }
@@ -205,6 +292,7 @@ function wireDrop(dropId, inputId, handler) {
   });
 }
 async function upload(slot, file) {
+  recordHistory(file.name);
   return api("/api/upload?slot=" + slot + "&name=" + encodeURIComponent(file.name),
     { method: "POST", body: file });
 }
@@ -223,14 +311,14 @@ function renderAnalysis(d) {
   const entropyNote = d.entropy > 7.2 ? "Very high — maybe packed or encrypted"
     : d.entropy > 6 ? "Medium — typical compiled code" : "Low — lots of repeated data";
   let html = `<div class="grid">
-    <div class="card"><h3>File</h3><div class="num" style="font-size:19px">${esc(d.name)}</div>
+    <div class="card"><h3>▤ File</h3><div class="num" style="font-size:19px">${esc(d.name)}</div>
       <div class="sub">${esc(d.size_human)} (${d.size.toLocaleString()} bytes)</div></div>
-    <div class="card"><h3>Format</h3><div class="num" style="font-size:19px">${esc(d.format)}</div>
+    <div class="card"><h3>⬡ Format</h3><div class="num" style="font-size:19px">${esc(d.format)}</div>
       <div class="sub">${esc(d.architecture)}</div></div>
-    <div class="card"><h3>Entropy</h3><div class="num">${d.entropy.toFixed(2)}</div>
+    <div class="card"><h3>∿ Entropy</h3><div class="num">${d.entropy.toFixed(2)}</div>
       <div class="meter"><div style="width:${entropyPct}%"></div></div>
       <div class="sub">${entropyNote}</div></div>
-    <div class="card"><h3>Rust score</h3><div class="num">${d.rust_score}</div>
+    <div class="card"><h3>◎ Rust Score</h3><div class="num">${d.rust_score}</div>
       <div class="sub">${d.likely_rust ? "Likely built with Rust" : "No strong Rust signs"}</div></div>
   </div>
   <div class="card" style="margin-top:14px"><h3>SHA-256 fingerprint</h3>
@@ -264,7 +352,7 @@ function renderAnalysis(d) {
       d.crates.map(c => `<span class="chip">${esc(c.name)}${c.versions.length ? " " + esc(c.versions.join(", ")) : ""}</span>`).join("") +
       `</div>`;
   }
-  html += `<div class="card" style="margin-top:14px"><h3>Strings (${d.strings_total} shown of ${d.total_string_runs} runs)</h3>
+  html += `<div class="card" style="margin-top:14px"><h3>&lt;/&gt; Strings (${d.strings_total} shown of ${d.total_string_runs} runs)</h3>
     <input type="text" id="string-search" placeholder="Search strings… e.g. http, .dll, error">
     <div class="scroll" style="margin-top:10px"><table id="string-table">
     <tr><th>Offset</th><th>Text (click to patch)</th><th>Hints</th></tr>` +
@@ -284,7 +372,7 @@ function renderAnalysis(d) {
 window.useString = cell => {
   $("patch-old").value = cell.textContent;
   updatePatchLen();
-  document.querySelector('[data-tab="patch"]').click();
+  switchTab("patch");
 };
 wireDrop("drop-old", "file-old", async file => {
   try { await upload("a", file); haveOld = true;

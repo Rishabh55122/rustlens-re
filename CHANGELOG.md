@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.1 - 2026-12-19
+
+- Web UI redesign to a warm black-and-cream dashboard: left sidebar
+  (Analyze, Compare Files, Patch, AI Assistant, History, Settings,
+  About), page headings with subtitles, pill tab bar, icon cards, and
+  a local-only badge. History lists files opened this session,
+  Settings sets the default AI model, About links the repository.
+  All analysis/patch/AI behaviour unchanged.
+
 ## 0.7.0 - 2026-12-19
 
 - Local web UI: `rustlens ui [--port <n>] [--no-open]` serves a

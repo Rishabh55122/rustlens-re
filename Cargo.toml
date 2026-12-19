@@ -1,6 +1,6 @@
 [package]
 name = "rustlens-re"
-version = "0.7.0"
+version = "0.7.1"
 edition = "2021"
 authors = ["Rishabh"]
 description = "A zero-dependency Rust CLI for first-pass reverse-engineering triage of binaries and app files"
