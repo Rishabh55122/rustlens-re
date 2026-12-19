@@ -63,9 +63,9 @@
   .chip{display:inline-block;background:#1d1d20;border:1px solid var(--line);color:var(--accent2);
     border-radius:999px;padding:2px 9px;font-size:12px;margin:1px 2px}
   .chip.url{color:var(--good);border-color:#2c4a34}.chip.email{color:var(--accent2)}.chip.message{color:var(--accent)}.chip.sensitive-keyword{color:var(--bad)}
-  input[type=text],select,textarea{width:100%;background:#0d0d0f;color:var(--text);
+  input[type=text],input[type=password],select,textarea{width:100%;background:#0d0d0f;color:var(--text);
     border:1px solid var(--line);border-radius:12px;padding:12px 13px;font-size:15px;outline:none}
-  input[type=text]:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  input[type=text]:focus,input[type=password]:focus,select:focus,textarea:focus{border-color:var(--accent)}
   input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;vertical-align:-3px}
   select{appearance:none}
   label{display:block;margin:14px 0 6px;color:var(--muted);font-size:14px;font-weight:600}
@@ -192,8 +192,8 @@
       </div>
       <div class="msg" id="ai-msg"></div>
       <div id="ai-result"></div>
-      <p class="hint">Needs a free OpenRouter key in the <span class="mono">OPENROUTER_API_KEY</span>
-      environment variable. Only an analysis summary is sent — never your file.
+      <p class="hint">Add your free OpenRouter key in <b>Settings</b> (or set
+      <span class="mono">OPENROUTER_API_KEY</span>). Only an analysis summary is sent — never your file.
       The AI proposes; RustLens validates; nothing is written until you apply.</p>
     </div>
   </section>
@@ -205,11 +205,22 @@
   </section>
   <section id="tab-settings" class="tab">
     <div class="card"><h3>⚙ Settings</h3>
+      <label>OpenRouter API key</label>
+      <input type="password" id="settings-key" placeholder="sk-or-..." autocomplete="off">
+      <div class="row">
+        <button class="btn" id="key-save">Save key</button>
+        <button class="btn secondary" id="key-clear">Clear</button>
+      </div>
+      <div class="msg" id="key-msg"></div>
+      <p class="hint">Get a free key at <span class="mono">openrouter.ai/keys</span>.
+      The key is kept only in this local server's memory — never saved to disk,
+      never shown again, and gone when you stop <span class="mono">rustlens ui</span>.
+      A key saved here is used instead of the <span class="mono">OPENROUTER_API_KEY</span>
+      environment variable.</p>
       <label>Default AI model</label>
       <input type="text" id="settings-model" placeholder="openrouter/free">
       <p class="hint">Used by the AI Assistant tab. Free models end with <span class="mono">:free</span>;
-      <span class="mono">openrouter/free</span> picks a free model automatically.
-      Your API key stays in the <span class="mono">OPENROUTER_API_KEY</span> environment variable — never typed here.</p>
+      <span class="mono">openrouter/free</span> picks a free model automatically.</p>
       <label>Server</label>
       <p class="sub">Running locally on 127.0.0.1 with a private session token.
       Start options: <span class="mono">rustlens ui --port &lt;n&gt; --no-open</span></p>
@@ -220,7 +231,7 @@
       <p>A zero-dependency Rust tool for first-pass reverse-engineering triage:
       analyse PE / ELF / Mach-O / APK and other binaries, compare versions,
       patch strings safely, and ask an AI assistant what to change.</p>
-      <p class="sub">Version 0.7.2 · MIT licence ·
+      <p class="sub">Version 0.7.3 · MIT licence ·
       <a href="https://github.com/Rishabh55122/rustlens-re" style="color:var(--accent)">github.com/Rishabh55122/rustlens-re</a></p>
       <p class="hint">Only analyse and patch software you own or are authorised to modify.</p>
     </div>
@@ -518,6 +529,37 @@ $("ai-apply").onclick = async () => {
     showMsg("ai-msg", "ok", "AI patch applied and downloaded. Your original file is unchanged.");
   } catch (err) { showMsg("ai-msg", "err", err.message); }
 };
+
+/* API key settings */
+async function refreshKeyStatus() {
+  try {
+    const status = await api("/api/key/status");
+    if (status.source === "ui") {
+      showMsg("key-msg", "ok", "API key saved in this session. The AI Assistant is ready.");
+    } else if (status.source === "env") {
+      showMsg("key-msg", "info", "Using OPENROUTER_API_KEY from your environment. You can save a different key here.");
+    } else {
+      showMsg("key-msg", "info", "No API key yet. Paste your free OpenRouter key and click Save key.");
+    }
+  } catch (err) { /* status is best-effort */ }
+}
+$("key-save").onclick = async () => {
+  const key = $("settings-key").value.trim();
+  if (!key) { showMsg("key-msg", "err", "Paste your OpenRouter API key first."); return; }
+  try {
+    await api("/api/key", { method: "POST", body: key });
+    $("settings-key").value = "";
+    showMsg("key-msg", "ok", "API key saved for this session. Go to AI Assistant and ask away.");
+  } catch (err) { showMsg("key-msg", "err", err.message); }
+};
+$("key-clear").onclick = async () => {
+  try {
+    await api("/api/key/clear", { method: "POST" });
+    $("settings-key").value = "";
+    refreshKeyStatus();
+  } catch (err) { showMsg("key-msg", "err", err.message); }
+};
+refreshKeyStatus();
 </script>
 </body>
 </html>

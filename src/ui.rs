@@ -9,7 +9,7 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::ai::{ask_openrouter, DEFAULT_MODEL};
+use crate::ai::{ask_openrouter_with_key, DEFAULT_MODEL};
 use crate::diff::diff_analyses;
 use crate::hash::sha256_hex;
 use crate::patch::{apply_patch, Encoding, Pad, PatchOperation};
@@ -19,6 +19,9 @@ const PAGE: &str = include_str!("ui.html");
 const MAX_UI_BYTES: usize = 256 * 1024 * 1024;
 
 type Slots = Arc<Mutex<HashMap<String, (String, Vec<u8>)>>>;
+/// API key typed into the UI Settings page. Kept in server memory only:
+/// never written to disk, never returned to the browser.
+type UiKey = Arc<Mutex<Option<String>>>;
 
 pub fn serve(port: u16, open_browser: bool) -> Result<(), String> {
     let listener = TcpListener::bind(("127.0.0.1", port)).map_err(|error| {
@@ -36,13 +39,15 @@ pub fn serve(port: u16, open_browser: bool) -> Result<(), String> {
         open_url(&url);
     }
     let slots: Slots = Arc::new(Mutex::new(HashMap::new()));
+    let ui_key: UiKey = Arc::new(Mutex::new(None));
     for stream in listener.incoming() {
         match stream {
             Ok(stream) => {
                 let slots = Arc::clone(&slots);
+                let ui_key = Arc::clone(&ui_key);
                 let token = token.clone();
                 std::thread::spawn(move || {
-                    let _ = handle(stream, &slots, &token);
+                    let _ = handle(stream, &slots, &ui_key, &token);
                 });
             }
             Err(_) => continue,
@@ -195,7 +200,12 @@ fn json_error(stream: &mut TcpStream, message: &str) {
     );
 }
 
-fn handle(mut stream: TcpStream, slots: &Slots, token: &str) -> std::io::Result<()> {
+fn handle(
+    mut stream: TcpStream,
+    slots: &Slots,
+    ui_key: &UiKey,
+    token: &str,
+) -> std::io::Result<()> {
     let Some(request) = read_request(&mut stream) else {
         respond(&mut stream, "400 Bad Request", "text/plain", b"Bad request");
         return Ok(());
@@ -219,7 +229,10 @@ fn handle(mut stream: TcpStream, slots: &Slots, token: &str) -> std::io::Result<
         ("POST", "/api/upload") => upload(&mut stream, slots, &request),
         ("GET", "/api/diff") => diff(&mut stream, slots),
         ("POST", "/api/patch") => patch(&mut stream, slots, &request),
-        ("POST", "/api/ai") => ai(&mut stream, slots, &request),
+        ("POST", "/api/ai") => ai(&mut stream, slots, ui_key, &request),
+        ("POST", "/api/key") => save_key(&mut stream, ui_key, &request),
+        ("POST", "/api/key/clear") => clear_key(&mut stream, ui_key),
+        ("GET", "/api/key/status") => key_status(&mut stream, ui_key),
         _ => respond(&mut stream, "404 Not Found", "text/plain", b"Not found"),
     }
     Ok(())
@@ -400,6 +413,53 @@ fn patch(stream: &mut TcpStream, slots: &Slots, request: &Request) {
     }
 }
 
+fn save_key(stream: &mut TcpStream, ui_key: &UiKey, request: &Request) {
+    let key = String::from_utf8_lossy(&request.body).trim().to_string();
+    if key.is_empty() {
+        json_error(stream, "Paste your OpenRouter API key first.");
+        return;
+    }
+    if key.len() > 512 || key.chars().any(char::is_whitespace) {
+        json_error(
+            stream,
+            "That does not look like an API key (no spaces allowed).",
+        );
+        return;
+    }
+    *ui_key.lock().unwrap() = Some(key);
+    respond(
+        stream,
+        "200 OK",
+        "application/json",
+        br#"{"saved":true,"source":"ui"}"#,
+    );
+}
+
+fn clear_key(stream: &mut TcpStream, ui_key: &UiKey) {
+    *ui_key.lock().unwrap() = None;
+    respond(stream, "200 OK", "application/json", br#"{"saved":false}"#);
+}
+
+fn key_status(stream: &mut TcpStream, ui_key: &UiKey) {
+    let from_ui = ui_key.lock().unwrap().is_some();
+    let from_env = std::env::var("OPENROUTER_API_KEY")
+        .map(|value| !value.trim().is_empty())
+        .unwrap_or(false);
+    let source = if from_ui {
+        "ui"
+    } else if from_env {
+        "env"
+    } else {
+        "none"
+    };
+    let json = format!(
+        "{{\"set\":{},\"source\":\"{}\"}}",
+        from_ui || from_env,
+        source
+    );
+    respond(stream, "200 OK", "application/json", json.as_bytes());
+}
+
 fn patched_name(name: &str) -> String {
     match name.rsplit_once('.') {
         Some((stem, ext)) if !stem.is_empty() => format!("{stem}.patched.{ext}"),
@@ -407,7 +467,7 @@ fn patched_name(name: &str) -> String {
     }
 }
 
-fn ai(stream: &mut TcpStream, slots: &Slots, request: &Request) {
+fn ai(stream: &mut TcpStream, slots: &Slots, ui_key: &UiKey, request: &Request) {
     let Some((_name, data)) = slot_file(slots, "a") else {
         json_error(stream, "Drop a file in the Analyze tab first.");
         return;
@@ -425,7 +485,14 @@ fn ai(stream: &mut TcpStream, slots: &Slots, request: &Request) {
         .unwrap_or_else(|| DEFAULT_MODEL.to_string());
     let include_strings = request.query.get("no_strings").map(String::as_str) != Some("1");
     let analysis = analyze(&data, 4);
-    match ask_openrouter(&model, &idea, &analysis, include_strings) {
+    let stored_key = ui_key.lock().unwrap().clone();
+    match ask_openrouter_with_key(
+        &model,
+        &idea,
+        &analysis,
+        include_strings,
+        stored_key.as_deref(),
+    ) {
         Ok(proposal) => {
             let list = |items: &[String]| {
                 items

@@ -151,7 +151,9 @@ private session token. Four tabs:
 The server binds to `127.0.0.1` only, files stay in memory on your
 computer, and nothing is executed or uploaded. Options:
 `--port <n>` (0 = any free port), `--no-open` (print the URL only).
-Press Ctrl+C to stop.
+Press Ctrl+C to stop. Add your OpenRouter API key on the
+**Settings** page (kept only in server memory for the session, never
+saved to disk) or via the `OPENROUTER_API_KEY` environment variable.
 
 ## AI patch assistant
 

@@ -539,6 +539,19 @@ pub fn ask_openrouter(
     analysis: &Analysis,
     include_strings: bool,
 ) -> Result<AiProposal, String> {
+    ask_openrouter_with_key(model, idea, analysis, include_strings, None)
+}
+
+/// Like [`ask_openrouter`], but a key supplied by the caller (e.g. typed
+/// into the local web UI) takes precedence over `OPENROUTER_API_KEY`.
+/// The key is used for this request only and never stored.
+pub fn ask_openrouter_with_key(
+    model: &str,
+    idea: &str,
+    analysis: &Analysis,
+    include_strings: bool,
+    key_override: Option<&str>,
+) -> Result<AiProposal, String> {
     // Offline test hook: read a canned OpenRouter-style response.
     if let Ok(response_file) = env::var("RUSTLENS_AI_RESPONSE_FILE") {
         let response = fs::read_to_string(&response_file)
@@ -546,14 +559,16 @@ pub fn ask_openrouter(
         return proposal_from_response(&response, model);
     }
 
-    let api_key = env::var("OPENROUTER_API_KEY").map_err(|_| {
-        "OPENROUTER_API_KEY is not set. Create a free key at https://openrouter.ai/keys, \
-         then set it: PowerShell: $env:OPENROUTER_API_KEY=\"sk-or-...\"  |  \
-         bash: export OPENROUTER_API_KEY=\"sk-or-...\""
-            .to_string()
-    })?;
+    let api_key = match key_override.map(str::trim).filter(|key| !key.is_empty()) {
+        Some(key) => key.to_string(),
+        None => env::var("OPENROUTER_API_KEY").map_err(|_| {
+            "No OpenRouter API key. Add one in the UI Settings page, or set \
+             OPENROUTER_API_KEY. Create a free key at https://openrouter.ai/keys"
+                .to_string()
+        })?,
+    };
     if api_key.trim().is_empty() {
-        return Err("OPENROUTER_API_KEY is empty.".to_string());
+        return Err("The OpenRouter API key is empty.".to_string());
     }
 
     let context = build_context(analysis, include_strings);

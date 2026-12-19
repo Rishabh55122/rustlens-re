@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.3 - 2026-12-19
+
+- Add API key in the UI: Settings page now has an OpenRouter API key
+  field with Save/Clear and live status (UI key, environment key, or
+  none). The key is kept only in the local server's memory for the
+  session — never written to disk, never returned to the browser —
+  and takes precedence over `OPENROUTER_API_KEY` for AI requests.
+
 ## 0.7.2 - 2026-12-19
 
 - Applied the dashboard design consistently to every UI page
