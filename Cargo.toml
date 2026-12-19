@@ -1,0 +1,22 @@
+[package]
+name = "rustlens-re"
+version = "0.1.0"
+edition = "2021"
+authors = ["Rishabh"]
+description = "A zero-dependency Rust CLI for first-pass reverse-engineering triage of binaries and app files"
+license = "MIT"
+repository = "https://github.com/Rishabh55122/rustlens-re"
+homepage = "https://github.com/Rishabh55122/rustlens-re"
+keywords = ["reverse-engineering", "binary-analysis", "elf", "pe", "macho"]
+categories = ["command-line-utilities", "development-tools::debugging"]
+
+[[bin]]
+name = "rustlens"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+debug = false
+strip = "debuginfo"
