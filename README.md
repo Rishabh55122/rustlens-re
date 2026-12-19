@@ -42,6 +42,11 @@ RustLens only **reads** the file. It never executes the analyzed program.
 - **SHA-256 and Shannon entropy** for the whole file and each section.
   High entropy (above ~7.5 bits/byte) usually means compressed, encrypted,
   or packed data.
+- **Diff mode** — `rustlens diff old new` compares two versions: size,
+  entropy, section changes, libraries/imports/exports added or removed,
+  crate additions and version changes, string changes, and a heuristic
+  similarity score. Text or JSON; exit code 0 identical, 1 different,
+  2 on errors (script-friendly, like `diff`).
 - **Text or JSON reports**, plus a hex preview and format-specific
   suggested next steps.
 - **Zero external crates** — builds offline with only a stable Rust
@@ -79,6 +84,10 @@ rustlens firmware.bin --min-string 6 --hex 512
 
 # Strings in file order instead of most-informative first
 rustlens app.exe --all-strings
+
+# Compare two versions of an app
+rustlens diff app-v1.exe app-v2.exe
+rustlens diff old.apk new.apk --json > diff.json
 ```
 
 | Option | Meaning | Default |
@@ -93,7 +102,8 @@ rustlens app.exe --all-strings
 | `-h`, `--help` | Show help | |
 | `-V`, `--version` | Show version | |
 
-Exit codes: `0` on success, `2` on usage or file errors.
+Exit codes: `0` on success (or identical files in diff mode), `1` when
+diff mode finds differences, `2` on usage or file errors.
 
 ## Example output
 
@@ -104,19 +114,19 @@ RustLens RE report
 ==================
 
 File:         ./target/release/rustlens
-Size:         693.7 KiB (710320 bytes)
-SHA-256:      79b143b8b4a2370e2dbf16e8c4264c184295f61dcf5b97867fd3de77b01b98d0
-Entropy:      6.361 bits/byte (medium - typical of compiled code and mixed data)
+Size:         897.8 KiB (919336 bytes)
+SHA-256:      b02f0b7f66ff06ed8f69ccd345ea5e069ff3da1aa0064c5cd94fa155fb0a91b8
+Entropy:      6.365 bits/byte (medium - typical of compiled code and mixed data)
 Format:       ELF 64-bit shared object / PIE executable
 Architecture: x86_64
-  entry point: 0xbc30
+  entry point: 0xbfd0
   section headers: 33
 
 Sections
 --------
 name                         offset         size  entropy  flags
-.text                        0x7050       482907    6.348  AX PROGBITS
-.rodata                     0x7d000        36776    6.281  A PROGBITS
+.text                        0x7050       656651    6.300  AX PROGBITS
+.rodata                     0xa8000        38616    6.255  A PROGBITS
 ...
 
 Libraries, imports, and exports
@@ -139,10 +149,10 @@ Score: 18 (likely a Rust binary)
 
 Rust crates detected (13)
 -----------------------
-  core [rust-stdlib, symbol] (114 evidence)
+  core [rust-stdlib, symbol] (125 evidence)
   std [rust-stdlib, symbol] (108 evidence)
-  alloc [rust-stdlib, symbol] (67 evidence)
-  rustlens_re [symbol] (32 evidence)
+  alloc [rust-stdlib, symbol] (93 evidence)
+  rustlens_re [symbol] (46 evidence)
   gimli [symbol] (28 evidence)
   ...
 ```
@@ -155,6 +165,7 @@ src/
   lib.rs      Analysis pipeline, entropy, Rust indicators
   formats.rs  ELF / PE / Mach-O headers, sections, imports, exports
   crates.rs   Rust crate name/version extraction from paths and symbols
+  diff.rs     Two-file comparison (sections, symbols, crates, strings)
   strings.rs  ASCII + UTF-16LE extraction, classification, demangling
   hash.rs     Dependency-free SHA-256
   report.rs   Text and JSON report rendering
@@ -189,7 +200,7 @@ RustLens is a **triage** tool, not a decompiler:
 - [x] Import/export tables and symbol listing for PE, ELF, and Mach-O
 - [x] Crate-name extraction from Cargo registry paths and symbols
 - [ ] YARA-style string rules (`--rules rules.txt`)
-- [ ] Diff mode: compare two versions of an app (`rustlens diff old new`)
+- [x] Diff mode: compare two versions of an app (`rustlens diff old new`)
 - [ ] x86/x86_64 disassembly of the entry point region
 - [ ] HTML report
 
@@ -205,9 +216,10 @@ Do not use it to bypass licensing, DRM, or access controls.
 cargo test
 ```
 
-25 tests cover SHA-256 known answers, entropy bounds, string extraction and
+29 tests cover SHA-256 known answers, entropy bounds, string extraction and
 classification, symbol demangling, ELF/PE/Mach-O parsing including synthetic
-import/export tables, crate extraction, truncated-file safety, and the CLI
+import/export tables, crate extraction, diff mode, truncated-file safety,
+and the CLI
 end to end.
 
 ## License

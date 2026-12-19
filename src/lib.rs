@@ -7,6 +7,7 @@
 //! reports SHA-256 plus Shannon entropy. It has zero external dependencies.
 
 pub mod crates;
+pub mod diff;
 pub mod formats;
 pub mod hash;
 pub mod report;

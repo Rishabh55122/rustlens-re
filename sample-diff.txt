@@ -1,0 +1,86 @@
+RustLens diff report
+====================
+
+Old: ./target/debug/rustlens
+     25.2 MiB (26475184 bytes)
+     SHA-256: 3cba7221b3cb24552cf6e9856eff450be9bf71b7c74626e63dffa5407940a0a3
+New: ./target/release/rustlens
+     897.8 KiB (919336 bytes)
+     SHA-256: b02f0b7f66ff06ed8f69ccd345ea5e069ff3da1aa0064c5cd94fa155fb0a91b8
+
+Verdict: files differ. Similarity: 45.5% (heuristic: strings/imports/exports/sections/crates overlap)
+Size: 26475184 -> 919336 bytes (-25555848 bytes, -96.5%)
+Entropy: 5.788 -> 6.365 bits/byte (+0.577)
+Format: ELF 64-bit shared object / PIE executable (x86_64) in both
+Rust score: 18 -> 18
+Strings: 1433 common, 1823 added, 54818 removed
+
+Sections
+--------
+Removed (10):
+  .debug_abbrev
+  .debug_aranges
+  .debug_gdb_scripts
+  .debug_info
+  .debug_line
+  .debug_loc
+  .debug_pubnames
+  .debug_pubtypes
+  .debug_ranges
+  .debug_str
+Changed (25):
+  .bss: 288 -> 272 bytes (-16), entropy 0.000 -> 0.000
+  .data.rel.ro: 29856 -> 16320 bytes (-13536), entropy 2.642 -> 2.558
+  .dynamic: 544 -> 528 bytes (-16), entropy 1.657 -> 1.557
+  .dynstr: 1066 -> 1023 bytes (-43), entropy 4.917 -> 4.895
+  .dynsym: 1656 -> 1608 bytes (-48), entropy 1.002 -> 0.998
+  .eh_frame: 148652 -> 38756 bytes (-109896), entropy 5.168 -> 5.421
+  .eh_frame_hdr: 39772 -> 5364 bytes (-34408), entropy 6.143 -> 5.717
+  .fini_array: 8 -> 8 bytes (0), entropy 1.549 -> 1.061
+  .gcc_except_table: 47400 -> 15588 bytes (-31812), entropy 5.756 -> 6.363
+  .gnu.hash: 48 -> 36 bytes (-12), entropy 2.686 -> 1.720
+  ... (15 more; raise --max-symbols to see more)
+
+Libraries, imports, and exports
+-------------------------------
+Libraries removed (1):
+  ld-linux-x86-64.so.2
+Imports removed (2):
+  __tls_get_addr
+  writev
+
+Rust crates
+-----------
+Crates removed (5):
+  adler
+  compiler_builtins
+  core_arch
+  core_simd
+  libc
+
+Strings
+-------
+Strings added (1823):
+  APKZIPJARWebAssemblyCheck the strings and hex preview above for format clues, then identify the container.Convert to text format with wasm2wat, then inspect imports and exported functions.List archive entries first; t...
+  attempt to divide by zero/build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/library/core/src/num/mod.rs/build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/vendor/gimli/src/read/index.rsInvalid ELF symbol table dataInvalid ELF sy...
+  {"name": "", "offset": , "size": , "virtual_size": , "entropy": , "flags": ""}{"library": "", "name": "", "ordinal": , "address": }, "forwarder": ], "sources": [], "evidence_count": {"offset": , "encoding": "", "occur...
+  No file given. Run rustlens --help for usage.Only one file can be analyzed at a time. Use 'rustlens diff <old> <new>' to compare two files.Diff mode needs exactly two files: rustlens diff <old> <new>.' is a directory....
+  src/formats.rsUnknown binary dataPlain textJava class file or Mach-O fat binarygzip compressed dataGIF imageJPEG imagePNG imagePDF documentWebAssembly moduleversionAndroidManifest.xmlclasses.dexMETA-INF/MANIFEST.MFZIP...
+  a Display implementation returned an error unexpectedly/build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/library/alloc/src/string.rs/build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/library/core/src/str/mod.rs/build/rustc-Sfh...
+  library/std/src/env.rspermission deniedconnection refusednetwork unreachableconnection abortednot connectedaddress in useaddress not availablenetwork downbroken pipeentity already existsoperation would blocknot a dire...
+  _ZN4core3ptr739drop_in_place$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$$LP$alloc..string..String$C$alloc..string..String$C$core..option..Option$LT$u64$GT$$C$bool$RP$$C$alloc..collections..btr...
+  fatal runtime error: failed to initiate panic, error strerror_r failurelibrary/std/src/sys/unix/os.rsno /proc/self/exe available. Is /proc mounted?too many active read locks on RwLocklibrary/std/src/sys/unix/locks/fut...
+  00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899assertion failed:...
+  ... (1813 more; raise --max-strings to see more)
+Strings removed (54818):
+  merge_sort<((alloc::string::String, alloc::string::String, core::option::Option<u64>, bool), &rustlens_re::formats::Import), alloc::slice::{impl#0}::sort_by::{closure_env#0}<((alloc::string::String, alloc::string::Str...
+  merge_sort<((alloc::string::String, alloc::string::String, core::option::Option<u64>, bool), &rustlens_re::formats::Import), alloc::slice::{impl#0}::sort_by::{closure_env#0}<((alloc::string::String, alloc::string::Str...
+  merge_sort<((alloc::string::String, core::option::Option<u64>), &rustlens_re::formats::Export), alloc::slice::{impl#0}::sort_by::{closure_env#0}<((alloc::string::String, core::option::Option<u64>), &rustlens_re::forma...
+  merge_sort<((alloc::string::String, core::option::Option<u64>), &rustlens_re::formats::Export), alloc::slice::{impl#0}::sort_by::{closure_env#0}<((alloc::string::String, core::option::Option<u64>), &rustlens_re::forma...
+  merge_sort<(alloc::string::String, &rustlens_re::crates::CrateInfo), alloc::slice::{impl#0}::sort_by::{closure_env#0}<(alloc::string::String, &rustlens_re::crates::CrateInfo), alloc::collections::btree::map::{impl#78}...
+  merge_sort<(alloc::string::String, &rustlens_re::crates::CrateInfo), alloc::slice::{impl#0}::sort_by::{closure_env#0}<(alloc::string::String, &rustlens_re::crates::CrateInfo), alloc::collections::btree::map::{impl#78}...
+  _ZN4core3ptr2105drop_in_place$LT$core..slice..sort..merge_sort..RunVec$LT$alloc..slice..stable_sort$LT$$LP$$LP$alloc..string..String$C$alloc..string..String$C$core..option..Option$LT$u64$GT$$C$bool$RP$$C$$RF$rustlens_...
+  _ZN4core3ptr2105drop_in_place$LT$core..slice..sort..merge_sort..RunVec$LT$alloc..slice..stable_sort$LT$$LP$$LP$alloc..string..String$C$alloc..string..String$C$core..option..Option$LT$u64$GT$$C$bool$RP$$C$$RF$rustlens_...
+  merge_sort<(gimli::common::DebugInfoOffset<usize>, gimli::common::DebugArangesOffset<usize>), alloc::slice::{impl#0}::sort_by_key::{closure_env#0}<(gimli::common::DebugInfoOffset<usize>, gimli::common::DebugArangesOff...
+  _ZN4core3ptr1857drop_in_place$LT$core..slice..sort..merge_sort..RunVec$LT$alloc..slice..stable_sort$LT$$LP$$LP$alloc..string..String$C$core..option..Option$LT$u64$GT$$RP$$C$$RF$rustlens_re..formats..Export$RP$$C$alloc...
+  ... (54808 more; raise --max-strings to see more)

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0 - 2026-12-19
+
+- Diff mode: `rustlens diff <old> <new>` compares size, SHA-256, entropy,
+  format/architecture, Rust score, section additions/removals/changes,
+  libraries, imports, exports (including changed addresses/forwarders),
+  Rust crate additions/removals/version changes, and added/removed strings.
+- Heuristic similarity score (weighted Jaccard overlap of strings,
+  imports, exports, sections, and crates).
+- Text and JSON diff reports; `--max-strings`, `--max-symbols`, and
+  `--max-crates` cap the change lists.
+- Diff exit codes: 0 identical, 1 differences found, 2 errors.
+- 29 tests, including diff unit and CLI exit-code tests.
+
 ## 0.3.0 - 2026-12-19
 
 - Rust crate-name extraction with versions and evidence sources:

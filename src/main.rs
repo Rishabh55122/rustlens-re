@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use rustlens_re::analyze;
+use rustlens_re::diff::{diff_analyses, render_diff_json, render_diff_text};
 use rustlens_re::report::{render_json, render_text, ReportOptions};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -16,6 +17,7 @@ RustLens - first-pass reverse-engineering triage for binaries and app files
 
 USAGE:
     rustlens [analyze] <file> [options]
+    rustlens diff <old-file> <new-file> [options]
 
 OPTIONS:
     --json              Print a JSON report instead of text
@@ -33,13 +35,17 @@ EXAMPLES:
     rustlens ./target/release/my-app --max-strings 200
     rustlens sample.apk --json > report.json
     rustlens firmware.bin --min-string 6 --hex 512
+    rustlens diff app-v1.exe app-v2.exe
+    rustlens diff old.apk new.apk --json > diff.json
 
-RustLens only reads the file. It never executes the analyzed program.
+Diff mode exits 0 when files are identical, 1 when they differ, 2 on errors.
+RustLens only reads files. It never executes the analyzed program.
 Use it on software you own or are authorized to analyze.
 ";
 
 struct Cli {
-    path: PathBuf,
+    paths: Vec<PathBuf>,
+    diff: bool,
     json: bool,
     min_string: usize,
     report: ReportOptions,
@@ -62,7 +68,8 @@ fn parse_usize(flag: &str, value: Option<String>, min: usize, max: usize) -> Res
 }
 
 fn parse_args(args: Vec<String>) -> ParseResult {
-    let mut path: Option<PathBuf> = None;
+    let mut paths: Vec<PathBuf> = Vec::new();
+    let mut diff = false;
     let mut json = false;
     let mut min_string = 4usize;
     let mut report = ReportOptions::default();
@@ -71,14 +78,12 @@ fn parse_args(args: Vec<String>) -> ParseResult {
 
     while let Some(arg) = iter.next() {
         if only_path {
-            if path.is_some() {
-                return ParseResult::Exit("Only one file can be analyzed at a time.".into(), 2);
-            }
-            path = Some(PathBuf::from(arg));
+            paths.push(PathBuf::from(arg));
             continue;
         }
         match arg.as_str() {
-            "analyze" if path.is_none() => {}
+            "analyze" if paths.is_empty() && !diff => {}
+            "diff" if paths.is_empty() && !diff => diff = true,
             "-h" | "--help" => return ParseResult::Exit(HELP.to_string(), 0),
             "-V" | "--version" => {
                 return ParseResult::Exit(format!("rustlens {VERSION}\n"), 0);
@@ -147,51 +152,77 @@ fn parse_args(args: Vec<String>) -> ParseResult {
                     2,
                 );
             }
-            _ => {
-                if path.is_some() {
-                    return ParseResult::Exit("Only one file can be analyzed at a time.".into(), 2);
-                }
-                path = Some(PathBuf::from(arg));
-            }
+            _ => paths.push(PathBuf::from(arg)),
         }
     }
 
-    match path {
-        Some(path) => ParseResult::Run(Box::new(Cli {
-            path,
-            json,
-            min_string,
-            report,
-        })),
-        None => ParseResult::Exit("No file given. Run rustlens --help for usage.".into(), 2),
+    let expected = if diff { 2 } else { 1 };
+    if paths.len() != expected {
+        let message = if diff {
+            "Diff mode needs exactly two files: rustlens diff <old> <new>.".to_string()
+        } else if paths.is_empty() {
+            "No file given. Run rustlens --help for usage.".to_string()
+        } else {
+            "Only one file can be analyzed at a time. Use 'rustlens diff <old> <new>' to compare two files.".to_string()
+        };
+        return ParseResult::Exit(message, 2);
     }
+    ParseResult::Run(Box::new(Cli {
+        paths,
+        diff,
+        json,
+        min_string,
+        report,
+    }))
 }
 
-fn run(cli: Cli) -> Result<String, String> {
-    let metadata = fs::metadata(&cli.path)
-        .map_err(|error| format!("Cannot access '{}': {error}", cli.path.display()))?;
+fn read_file(path: &PathBuf) -> Result<Vec<u8>, String> {
+    let metadata = fs::metadata(path)
+        .map_err(|error| format!("Cannot access '{}': {error}", path.display()))?;
     if metadata.is_dir() {
         return Err(format!(
             "'{}' is a directory. Give RustLens a file inside it.",
-            cli.path.display()
+            path.display()
         ));
     }
     if metadata.len() > MAX_FILE_BYTES {
         return Err(format!(
             "'{}' is larger than the 1 GiB safety limit for this version.",
-            cli.path.display()
+            path.display()
         ));
     }
+    fs::read(path).map_err(|error| format!("Cannot read '{}': {error}", path.display()))
+}
 
-    let data = fs::read(&cli.path)
-        .map_err(|error| format!("Cannot read '{}': {error}", cli.path.display()))?;
+fn run(cli: Cli) -> Result<(String, u8), String> {
+    if cli.diff {
+        let old_data = read_file(&cli.paths[0])?;
+        let new_data = read_file(&cli.paths[1])?;
+        let old = analyze(&old_data, cli.min_string);
+        let new = analyze(&new_data, cli.min_string);
+        let diff = diff_analyses(&old, &new);
+        let old_label = cli.paths[0].display().to_string();
+        let new_label = cli.paths[1].display().to_string();
+        let report = if cli.json {
+            render_diff_json(&old_label, &new_label, &old, &new, &diff, &cli.report)
+        } else {
+            render_diff_text(&old_label, &new_label, &old, &new, &diff, &cli.report)
+        };
+        let code = if diff.has_differences() { 1 } else { 0 };
+        return Ok((report, code));
+    }
+
+    let data = read_file(&cli.paths[0])?;
     let analysis = analyze(&data, cli.min_string);
-    let path_display = cli.path.display().to_string();
-    Ok(if cli.json {
-        render_json(&path_display, &data, &analysis, &cli.report)
-    } else {
-        render_text(&path_display, &data, &analysis, &cli.report)
-    })
+    let path_display = cli.paths[0].display().to_string();
+    Ok((
+        if cli.json {
+            render_json(&path_display, &data, &analysis, &cli.report)
+        } else {
+            render_text(&path_display, &data, &analysis, &cli.report)
+        },
+        0,
+    ))
 }
 
 fn main() -> ExitCode {
@@ -209,9 +240,9 @@ fn main() -> ExitCode {
             ExitCode::from(code)
         }
         ParseResult::Run(cli) => match run(*cli) {
-            Ok(report) => {
+            Ok((report, code)) => {
                 print!("{report}");
-                ExitCode::from(0)
+                ExitCode::from(code)
             }
             Err(message) => {
                 eprintln!("Error: {message}");

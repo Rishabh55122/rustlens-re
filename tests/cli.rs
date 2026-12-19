@@ -61,3 +61,50 @@ fn help_and_missing_file_behaviour() {
     assert_eq!(missing.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&missing.stderr).contains("Cannot access"));
 }
+
+#[test]
+fn diff_mode_reports_changes_and_exit_codes() {
+    let old = sample_file(
+        "old.bin",
+        b"\x00shared string here\x00old endpoint /api/v1\x00",
+    );
+    let new = sample_file(
+        "new.bin",
+        b"\x00shared string here\x00new endpoint /api/v2\x00",
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_rustlens"))
+        .arg("diff")
+        .arg(&old)
+        .arg(&new)
+        .output()
+        .expect("run rustlens diff");
+    assert_eq!(output.status.code(), Some(1));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("RustLens diff report"));
+    assert!(stdout.contains("Similarity:"));
+    assert!(stdout.contains("new endpoint"));
+
+    let same = Command::new(env!("CARGO_BIN_EXE_rustlens"))
+        .arg("diff")
+        .arg(&old)
+        .arg(&old)
+        .output()
+        .expect("run rustlens diff identical");
+    assert_eq!(same.status.code(), Some(0));
+    assert!(String::from_utf8_lossy(&same.stdout).contains("identical"));
+
+    let json = Command::new(env!("CARGO_BIN_EXE_rustlens"))
+        .arg("diff")
+        .arg(&old)
+        .arg(&new)
+        .arg("--json")
+        .output()
+        .expect("run rustlens diff --json");
+    assert_eq!(json.status.code(), Some(1));
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"similarity\""));
+    assert!(stdout.contains("\"strings\""));
+
+    let _ = fs::remove_file(&old);
+    let _ = fs::remove_file(&new);
+}
