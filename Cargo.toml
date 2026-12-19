@@ -1,12 +1,11 @@
 [package]
 name = "rustlens-re"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 authors = ["Rishabh"]
 description = "A zero-dependency Rust CLI for first-pass reverse-engineering triage of binaries and app files"
 license = "MIT"
 repository = "https://github.com/Rishabh55122/rustlens-re"
-homepage = "https://github.com/Rishabh55122/rustlens-re"
 keywords = ["reverse-engineering", "binary-analysis", "elf", "pe", "macho"]
 categories = ["command-line-utilities", "development-tools::debugging"]
 

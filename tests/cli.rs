@@ -108,3 +108,70 @@ fn diff_mode_reports_changes_and_exit_codes() {
     let _ = fs::remove_file(&old);
     let _ = fs::remove_file(&new);
 }
+
+#[test]
+fn patch_mode_writes_copy_and_preserves_original() {
+    let path = sample_file("patch.bin", b"\x00https://old.example.com/api\x00");
+    let output_path =
+        std::env::temp_dir().join(format!("rustlens-test-{}-patched.bin", std::process::id()));
+    let _ = fs::remove_file(&output_path);
+
+    // Dry run writes nothing.
+    let dry = Command::new(env!("CARGO_BIN_EXE_rustlens"))
+        .arg("patch")
+        .arg(&path)
+        .args([
+            "--replace",
+            "old.example.com",
+            "--with",
+            "new.example.com",
+            "--dry-run",
+        ])
+        .output()
+        .expect("run rustlens patch --dry-run");
+    assert!(dry.status.success());
+    assert!(String::from_utf8_lossy(&dry.stdout).contains("Dry run"));
+
+    let output = Command::new(env!("CARGO_BIN_EXE_rustlens"))
+        .arg("patch")
+        .arg(&path)
+        .args([
+            "--replace",
+            "old.example.com",
+            "--with",
+            "new.example.com",
+            "--output",
+        ])
+        .arg(&output_path)
+        .output()
+        .expect("run rustlens patch");
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("Patched file written and verified"));
+
+    let original = fs::read(&path).unwrap();
+    let patched = fs::read(&output_path).unwrap();
+    assert!(String::from_utf8_lossy(&original).contains("old.example.com"));
+    assert!(String::from_utf8_lossy(&patched).contains("new.example.com"));
+    assert_eq!(original.len(), patched.len());
+
+    // Byte patch with expect verification.
+    let bytes_out =
+        std::env::temp_dir().join(format!("rustlens-test-{}-bytes.bin", std::process::id()));
+    let _ = fs::remove_file(&bytes_out);
+    let output = Command::new(env!("CARGO_BIN_EXE_rustlens"))
+        .arg("patch")
+        .arg(&path)
+        .args([
+            "--offset", "0x1", "--bytes", "48 54", "--expect", "68 74", "--output",
+        ])
+        .arg(&bytes_out)
+        .output()
+        .expect("run rustlens patch bytes");
+    assert!(output.status.success());
+    assert_eq!(&fs::read(&bytes_out).unwrap()[1..3], b"HT");
+
+    let _ = fs::remove_file(&path);
+    let _ = fs::remove_file(&output_path);
+    let _ = fs::remove_file(&bytes_out);
+}

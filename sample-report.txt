@@ -2,59 +2,60 @@ RustLens RE report
 ==================
 
 File:         ./target/release/rustlens
-Size:         897.8 KiB (919336 bytes)
-SHA-256:      b02f0b7f66ff06ed8f69ccd345ea5e069ff3da1aa0064c5cd94fa155fb0a91b8
-Entropy:      6.365 bits/byte (medium - typical of compiled code and mixed data)
+Size:         968.5 KiB (991776 bytes)
+SHA-256:      87b7bd89caf2dd30df204c6ac672d7f908832c11db1938afa9c3d01898e954eb
+Entropy:      6.536 bits/byte (medium - typical of compiled code and mixed data)
 Format:       ELF 64-bit shared object / PIE executable
 Architecture: x86_64
   endianness: little
-  entry point: 0xbfd0
-  program headers: 14
-  section headers: 33
+  entry point: 0x1e800
+  program headers: 12
+  section headers: 34
   header size: 64
 
 Sections
 --------
 name                         offset         size  entropy  flags
 (null)                          0x0            0    0.000  - NULL
-.interp                       0x350           28    3.941  A PROGBITS
-.note.gnu.property            0x370           32    2.055  A NOTE
-.note.gnu.build-id            0x390           36    4.247  A NOTE
-.note.ABI-tag                 0x3b4           32    1.561  A NOTE
-.gnu.hash                     0x3d8           36    1.720  A OTHER
-.dynsym                       0x400         1608    0.998  A DYNSYM
-.dynstr                       0xa48         1023    4.895  A STRTAB
-.gnu.version                  0xe48          134    2.223  A OTHER
-.gnu.version_r                0xed0          272    3.297  A OTHER
-.rela.dyn                     0xfe0        23304    2.548  A RELA
-.rela.plt                    0x6ae8           24    1.222  A RELA
-.init                        0x7000           27    4.310  AX PROGBITS
-.plt                         0x7020           32    3.343  AX PROGBITS
-.plt.got                     0x7040            8    3.000  AX PROGBITS
-.text                        0x7050       656651    6.300  AX PROGBITS
-.fini                       0xa755c           13    3.239  AX PROGBITS
-.rodata                     0xa8000        38616    6.255  A PROGBITS
-.eh_frame_hdr               0xb16d8         5364    5.717  A PROGBITS
-.eh_frame                   0xb2bd0        38756    5.421  A PROGBITS
-.gcc_except_table           0xbc334        15588    6.363  A PROGBITS
-.tbss                       0xc0bf0           73    0.000  WA NOBITS
-.init_array                 0xc0bf0           16    1.622  WA OTHER
-.fini_array                 0xc0c00            8    1.061  WA OTHER
-.data.rel.ro                0xc0c08        16320    2.558  WA PROGBITS
-.dynamic                    0xc4bc8          528    1.557  WA DYNAMIC
-.got                        0xc4dd8          552    0.096  WA PROGBITS
-.data                       0xc5000           64    1.533  WA PROGBITS
-.bss                        0xc5040          272    0.000  WA NOBITS
-.comment                    0xc5040          119    4.815  - PROGBITS
-.symtab                     0xc50b8        28056    3.089  - SYMTAB
-.strtab                     0xcbe50        81759    5.316  - STRTAB
-.shstrtab                   0xdfdaf          310    4.288  - STRTAB
+.interp                       0x2e0           28    3.941  A PROGBITS
+.note.ABI-tag                 0x2fc           32    1.561  A NOTE
+.note.gnu.build-id            0x31c           36    4.192  A NOTE
+.dynsym                       0x340         1632    0.961  A DYNSYM
+.gnu.version                  0x9a0          136    2.115  A OTHER
+.gnu.version_r                0xa28          304    3.373  A OTHER
+.gnu.hash                     0xb58           28    0.806  A OTHER
+.dynstr                       0xb74         1002    4.947  A STRTAB
+.rela.dyn                     0xf60        11352    2.294  A RELA
+.rela.plt                    0x3bb8           48    1.166  A RELA
+.gcc_except_table            0x3be8        14756    6.276  A PROGBITS
+.rodata                      0x7590        42370    6.179  A PROGBITS
+.eh_frame_hdr               0x11b14         6132    5.376  A PROGBITS
+.eh_frame                   0x13308        42224    5.268  A PROGBITS
+.text                       0x1d800       711414    6.373  AX PROGBITS
+.init                       0xcb2f8           27    4.236  AX PROGBITS
+.fini                       0xcb314           13    3.239  AX PROGBITS
+.plt                        0xcb330           48    3.169  AX PROGBITS
+.tbss                       0xcb360           48    0.000  WA NOBITS
+.fini_array                 0xcb360            8   -0.000  WA OTHER
+.init_array                 0xcb368           16   -0.000  WA OTHER
+.data.rel.ro                0xcb378         8320    1.356  WA PROGBITS
+.dynamic                    0xcd3f8          464    1.822  WA DYNAMIC
+.got                        0xcd5c8          536   -0.000  WA PROGBITS
+.got.plt                    0xcd7e0           40    1.314  WA PROGBITS
+.relro_padding              0xcd808         2040    0.000  WA NOBITS
+.tm_clone_table             0xcd808            0    0.000  WA PROGBITS
+.data                       0xcd808         2624    0.059  WA PROGBITS
+.bss                        0xce248          195    0.000  WA NOBITS
+.comment                    0xce248          185    5.101  - PROGBITS
+.symtab                     0xce308        26928    3.064  - SYMTAB
+.shstrtab                   0xd4c38          332    4.298  - STRTAB
+.strtab                     0xd4d84       117784    5.237  - STRTAB
 
 Libraries, imports, and exports
 -------------------------------
 Linked libraries (3): libgcc_s.so.1, libm.so.6, libc.so.6
-Imports: 66
-  (library not recorded per symbol) (66):
+Imports: 67
+  (library not recorded per symbol) (67):
     _ITM_deregisterTMCloneTable
     _ITM_registerTMCloneTable
     _Unwind_Backtrace
@@ -70,7 +71,6 @@ Imports: 66
     _Unwind_SetGR
     _Unwind_SetIP
     __cxa_finalize
-    __cxa_thread_atexit_impl
     __errno_location
     __gmon_start__
     __libc_start_main
@@ -79,81 +79,72 @@ Imports: 66
     bcmp
     calloc
     close
+    copy_file_range
     dl_iterate_phdr
-  ... (41 more imports; raise --max-symbols to see more)
+  ... (42 more imports; raise --max-symbols to see more)
 Exports: 0
   (none found)
 
 Rust indicators
 ---------------
 Score: 18 (likely a Rust binary)
-  - Rust panic message: BorrowMutErroralready borrowed: panicked at 
-  - Cargo registry source path: ...tlicense$u<>(*&@,$C$..src/lib.rsRust panic message.cargo/registryCargo registry source pathcargo/registry/srcRust core library source pathRust st...
-  - Rust core library source path: library/core/src/num/flt2dec/strategy/grisu.rs
-  - Rust std library source path: library/std/src/../../backtrace/src/symbolize/mod.rs
-  - rustc reference: rustc_stH
-  - Rust source file path: library/core/src/num/flt2dec/strategy/grisu.rs
-  - Rust-style module path: called `Option::unwrap()` on a `None` value
-  - Demangled Rust symbols: std::sys_common::backtrace::__rust_begin_short_backtrace, std::rt::lang_start, _<&str as alloc::ffi::c_str::CString::new::SpecNewImpl>::spec_new_impl, alloc::sync::Arc<T,A>::drop_slow, core::resul...
+  - Rust panic message: panicked at 
+  - Cargo registry source path: panicked atRust panic message.cargo/registryCargo registry source pathcargo/registry/srcRust core library source pathlibrary...
+  - Rust core library source path: library/core/src
+  - Rust std library source path: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/rt.rs
+  - rustc reference:                 rustc_std_worksp
+  - Rust source file path: src/lib.rs
+  - Rust-style module path: 9internal error: entered unreachable code: str::from_utf8(
+  - Mangled Rust symbol names present
 
-Rust crates detected (13)
+Rust crates detected (3)
 -----------------------
-  core [rust-stdlib, symbol] (125 evidence)
-  std [rust-stdlib, symbol] (108 evidence)
-  alloc [rust-stdlib, symbol] (93 evidence)
-  rustlens_re [symbol] (46 evidence)
-  gimli [symbol] (28 evidence)
-  rustc_demangle [symbol] (28 evidence)
-  addr2line [symbol] (11 evidence)
-  hashbrown [symbol] (5 evidence)
-  miniz_oxide [symbol] (5 evidence)
-  memchr [symbol] (3 evidence)
-  rustlens [symbol] (3 evidence)
-  object [symbol] (1 evidence)
-  panic_unwind [symbol] (1 evidence)
+  std [rust-stdlib] (21 evidence)
+  core [rust-stdlib] (20 evidence)
+  alloc [rust-stdlib] (9 evidence)
 
 Strings
 -------
-3256 unique strings (8068 total runs)
-Categories: message=87, path-or-library=2, rust-hint=638, sensitive-keyword=3, url=1
+3985 unique strings (10436 total runs)
+Categories: api-endpoint=1, message=116, path-or-library=2, rust-hint=597, sensitive-keyword=3, url=1
 Showing 25 string(s), most informative first:
-  0x000a8a50 ascii     [url, sensitive-keyword] Showing utf-16lehttps://password.zdebug_
-  0x000a8410 ascii     [rust-hint, message]   "libraries": [, "total_runs": , "delay_load": ", "versions": [library/core/srcStripPrefixError             at PermissionDeniedAddrNotAvailableentity not foundconnection resethost unreachableno storage spaceinvalid file...
-  0x000ac320 ascii     [rust-hint, message] attempt to divide by zerosource slice length () does not match destination slice length (assertion failed: edelta >= 0library/core/src/escape.rs
-  0x000ac4d8 ascii     [rust-hint, message] library/core/src/num/flt2dec/strategy/dragon.rsassertion failed: d.mant > 0library/core/src/unicode/unicode_data.rs
-  0x000afd13 ascii     [rust-hint, message] scannot access a Thread Local Storage value during or after destructionlibrary/std/src/thread/local.rsfatal runtime error: assertion failed: thread_info.stack_guard.get().is_none() && thread_info.thread.get().is_none()
-  0x000b012f ascii     [rust-hint, message] internal error: entered unreachable codelibrary/std/src/io/stdio.rsfailed printing to stdoutstderrformatter errorlibrary/std/src/panic.rslock count overflow in reentrant mutexlibrary/std/src/sync/remutex.rsstack backtrac...
-  0x000b0f8e ascii     [rust-hint, message] fatal runtime error: assertion failed: signal(libc::SIGPIPE, handler) != libc::SIG_ERR
-  0x000b10cc ascii     [rust-hint, message] /build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/library/core/src/slice/iter.rslibrary/std/src/path.rsfile name contained an unexpected NUL bytefatal runtime error: Rust panics must be rethrown
-  0x000b158d ascii     [rust-hint, message] library/std/src/sys/unix/thread.rsOnce instance has previously been poisonedinternal error: entered unreachable code: state is never set to invalid valueslibrary/std/src/../../backtrace/src/symbolize/gimli.rs
-  0x000cca47 ascii     [rust-hint, message] _ZN60_$LT$std..io..error..Error$u20$as$u20$core..fmt..Display$GT$3fmt17h083cd7fe8c151b95E
-  0x000cd19e ascii     [rust-hint, message] _ZN53_$LT$core..fmt..Error$u20$as$u20$core..fmt..Debug$GT$3fmt17h35863b36f94cb541E
-  0x000cf2f5 ascii     [rust-hint, message] _ZN63_$LT$core..cell..BorrowMutError$u20$as$u20$core..fmt..Debug$GT$3fmt17h0c2ff573fd168d54E
-  0x000d01d9 ascii     [rust-hint, message] _ZN4core3ptr79drop_in_place$LT$alloc..boxed..Box$LT$panic_unwind..real_imp..Exception$GT$$GT$17h20d9d7ada293f814E
-  0x000d0d9e ascii     [rust-hint, message] _ZN4core3ptr52drop_in_place$LT$core..num..error..ParseIntError$GT$17h4d6240377dba95b0E
-  0x000d0df5 ascii     [rust-hint, message] _ZN68_$LT$core..num..error..ParseIntError$u20$as$u20$core..fmt..Debug$GT$3fmt17h4b3a2caf7db8bbc0E
-  0x000d79ca ascii     [rust-hint, message] _ZN64_$LT$std..path..StripPrefixError$u20$as$u20$core..fmt..Debug$GT$3fmt17hd7b478dee6b7eb2dE
-  0x000d989f ascii     [rust-hint, message] _ZN68_$LT$std..thread..local..AccessError$u20$as$u20$core..fmt..Debug$GT$3fmt17h55af999d5dccaf1fE
-  0x000d9a20 ascii     [rust-hint, message] _ZN62_$LT$std..io..error..ErrorKind$u20$as$u20$core..fmt..Debug$GT$3fmt17hbe9011ecd96793edE
-  0x000dae34 ascii     [rust-hint, message] _ZN4core3ptr205drop_in_place$LT$$LT$alloc..boxed..Box$LT$dyn$u20$core..error..Error$u2b$core..marker..Send$u2b$core..marker..Sync$GT$$u20$as$u20$core..convert..From$LT$alloc..string..String$GT$$GT$..from..StringError$GT$...
-  0x000db01d ascii     [rust-hint, message] _ZN58_$LT$std..io..error..Error$u20$as$u20$core..fmt..Debug$GT$3fmt17hebacabf5f1cc8c68E
-  0x000dc556 ascii     [rust-hint, message] _ZN4core3ptr119drop_in_place$LT$addr2line..lazy..LazyCell$LT$core..result..Result$LT$addr2line..Lines$C$gimli..read..Error$GT$$GT$$GT$17h2439471bcee2435eE
-  0x000d9f0c ascii     [rust-hint, message] _ZN4core3ptr217drop_in_place$LT$addr2line..lazy..LazyCell$LT$core..result..Result$LT$addr2line..function..Functions$LT$gimli..read..endian_slice..EndianSlice$LT$gimli..endianity..LittleEndian$GT$$GT$$C$gimli..read..Error...
-  0x000cd08f ascii     [rust-hint, message] _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h7b43e1c13440b37eE
-  0x000b09cc ascii     [rust-hint, message] /build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/library/alloc/src/vec/mod.rslibrary/std/src/thread/mod.rsfailed to generate unique thread ID: bitspace exhaustedlibrary/std/src/sys/unix/thread_local_key.rsfatal runtime erro...
-  0x000b0ad9 ascii     [rust-hint, message] /build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/library/alloc/src/collections/btree/navigate.rscalled `Result::unwrap()` on an `Err` valueOkErrfatal runtime error: unwrap failed: CString::new("main") = library/std/src/rt.r...
+  0x0000b4d1 ascii     [rust-hint, message] /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/sys/io/error/unix.rs
+  0x000d76d6 ascii     [rust-hint, message] _RNvXs0_NvXsf_NtNtCs5SeityxpVkl_5alloc5boxed7convertINtBd_3BoxDNtNtCsiNekjdl96nZ_4core5error5ErrorNtNtB12_6marker4SendNtB1z_4SyncEL_EINtNtB12_7convert4FromNtNtBf_6string6StringE4fromNtB5_11StringErrorNtNtB12_3fmt5Debug3f...
+  0x000d7922 ascii     [rust-hint, message] _RNvXs_NvXsf_NtNtCs5SeityxpVkl_5alloc5boxed7convertINtBc_3BoxDNtNtCsiNekjdl96nZ_4core5error5ErrorNtNtB11_6marker4SendNtB1y_4SyncEL_EINtNtB11_7convert4FromNtNtBe_6string6StringE4fromNtB4_11StringErrorNtNtB11_3fmt7Display3...
+  0x000d7a02 ascii     [rust-hint, message] _RNvYNCNvMs5_NtNtCsiNekjdl96nZ_4core2io5errorNtBa_11OsFunctions7DEFAULT0INtNtNtBe_3ops8function6FnOnceTlQNtNtBe_3fmt9FormatterEE9call_onceBe_
+  0x000d7a90 ascii     [rust-hint, message] _RNvYNCNvMs5_NtNtCsiNekjdl96nZ_4core2io5errorNtBa_11OsFunctions7DEFAULTs_0INtNtNtBe_3ops8function6FnOnceTlEE9call_onceBe_
+  0x000d7b0a ascii     [rust-hint, message] _RNvYNCNvMs5_NtNtCsiNekjdl96nZ_4core2io5errorNtBa_11OsFunctions7DEFAULTs0_0INtNtNtBe_3ops8function6FnOnceTlEE9call_onceBe_
+  0x000d8e05 ascii     [rust-hint, message] _RNvXs8_NtNtCsiNekjdl96nZ_4core3fmt8buildersINtB5_6FromFnNCNvXs2_NtNtB9_2io5errorNtNtB10_4repr4ReprNtB7_5Debug3fmt0EB1y_3fmtB9_
+  0x000d8e85 ascii     [rust-hint, message] _RNvXs9_NtNtCsiNekjdl96nZ_4core3fmt8buildersINtB5_6FromFnNCNCNvXs2_NtNtB9_2io5errorNtNtB12_4repr4ReprNtB7_5Debug3fmt00ENtB7_7Display3fmtB9_
+  0x000da9ec ascii     [rust-hint, message] _RNvXsc_NtNtCsiNekjdl96nZ_4core3num5errorNtB5_13ParseIntErrorNtNtB9_3fmt5Debug3fmt
+  0x000daa3f ascii     [rust-hint, message] _RNvXs1g_NtCsiNekjdl96nZ_4core3fmtRNtNtNtB8_3num5error12IntErrorKindNtB6_5Debug3fmtCsf3RRM65UiN6_14rustc_demangle
+  0x000ed45d ascii     [rust-hint, message] _RNvMsz_NtNtNtCs5SeityxpVkl_5alloc11collections5btree3mapINtB5_8IntoIteryINtNtCsiNekjdl96nZ_4core6result6ResultINtNtBb_4sync3ArcNtNtNtCsiZc4kTrBQRD_5gimli4read6abbrev13AbbreviationsENtB25_5ErrorEE10dying_nextCs6dJFaLZZr4...
+  0x000ee187 ascii     [rust-hint, message] _RNvXs2a_NtCs6dJFaLZZr4u_3std4pathNtB6_16StripPrefixErrorNtNtCsiNekjdl96nZ_4core3fmt5Debug3fmt
+  0x000ee4c4 ascii     [rust-hint, message] _RNvYNtNvXsf_NtNtCs5SeityxpVkl_5alloc5boxed7convertINtBc_3BoxDNtNtCsiNekjdl96nZ_4core5error5ErrorNtNtB11_6marker4SendNtB1y_4SyncEL_EINtNtB11_7convert4FromNtNtBe_6string6StringE4from11StringErrorBX_7type_idCs6dJFaLZZr4u_3...
+  0x000ee5a4 ascii     [rust-hint, message] _RNvYNtNvXsf_NtNtCs5SeityxpVkl_5alloc5boxed7convertINtBc_3BoxDNtNtCsiNekjdl96nZ_4core5error5ErrorNtNtB11_6marker4SendNtB1y_4SyncEL_EINtNtB11_7convert4FromNtNtBe_6string6StringE4from11StringErrorBX_11descriptionCs6dJFaLZZ...
+  0x000ee689 ascii     [rust-hint, message] _RNvYNtNvXsf_NtNtCs5SeityxpVkl_5alloc5boxed7convertINtBc_3BoxDNtNtCsiNekjdl96nZ_4core5error5ErrorNtNtB11_6marker4SendNtB1y_4SyncEL_EINtNtB11_7convert4FromNtNtBe_6string6StringE4from11StringErrorBX_5causeCs6dJFaLZZr4u_3st...
+  0x000ee767 ascii     [rust-hint, message] _RNvYNtNvXsf_NtNtCs5SeityxpVkl_5alloc5boxed7convertINtBc_3BoxDNtNtCsiNekjdl96nZ_4core5error5ErrorNtNtB11_6marker4SendNtB1y_4SyncEL_EINtNtB11_7convert4FromNtNtBe_6string6StringE4from11StringErrorBX_7provideCs6dJFaLZZr4u_3...
+  0x000f1385 ascii     [rust-hint, message] _RNCINvMs0_NtNtCs6dJFaLZZr4u_3std4sync4onceNtB8_4Once15call_once_forceNCINvMNtBa_9once_lockINtB1b_8OnceLockNtNtBc_2fs4FileE10initializeNCNvNtNtNtBc_3sys6random5linux9getrandom0NtNtNtCsiNekjdl96nZ_4core2io5error5ErrorE0E0...
+  0x000d8797 ascii     [rust-hint, message] _RNvXsr_NtCsiNekjdl96nZ_4core4cellNtB5_14BorrowMutErrorNtNtB7_3fmt7Display3fmt
+  0x000ef363 ascii     [rust-hint, message] _RNvNvNtCs6dJFaLZZr4u_3std5alloc24default_alloc_error_hook18PREV_ALLOC_FAILURE
+  0x000d8d3d ascii     [rust-hint, message] _RNvXsn_NtNtCsiNekjdl96nZ_4core2io5errorNtB5_9ErrorKindNtNtB9_3fmt5Debug3fmt
+  0x000d56a9 ascii     [rust-hint, message] _RNvXs3_NtNtCsiNekjdl96nZ_4core2io5errorNtB5_5ErrorNtNtB9_3fmt7Display3fmt
+  0x000d8cf7 ascii     [rust-hint, message] _RNvXNtNtCsiNekjdl96nZ_4core2io5errorNtB2_5ErrorNtNtB6_3fmt5Debug3fmt
+  0x0001125e ascii     [rust-hint, message] /usr/lib/debug/.build-id//usr/lib/debugstrerror_r failureinternal error: entered unreachable code: the thread info setup logic isn't recursivefailed to generate unique thread ID: bitspace exhaustedfatal runtime error: as...
+  0x000d78de ascii     [rust-hint, message] _RNvMsc_NtNtCsiNekjdl96nZ_4core5slice5indexNtB5_10RangeError6report
+  0x000ee26f ascii     [rust-hint, message] _RNvNtNtNtNtCs6dJFaLZZr4u_3std3sys2io5error4unix17decode_error_kind
 
 Hex preview
 -----------
   00000000  7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00  |.ELF............|
-  00000010  03 00 3e 00 01 00 00 00 d0 bf 00 00 00 00 00 00  |..>.............|
-  00000020  40 00 00 00 00 00 00 00 e8 fe 0d 00 00 00 00 00  |@...............|
-  00000030  00 00 00 00 40 00 38 00 0e 00 40 00 21 00 20 00  |....@.8...@.!. .|
+  00000010  03 00 3e 00 01 00 00 00 00 e8 01 00 00 00 00 00  |..>.............|
+  00000020  40 00 00 00 00 00 00 00 a0 19 0f 00 00 00 00 00  |@...............|
+  00000030  00 00 00 00 40 00 38 00 0c 00 40 00 22 00 20 00  |....@.8...@.". .|
   00000040  06 00 00 00 04 00 00 00 40 00 00 00 00 00 00 00  |........@.......|
   00000050  40 00 00 00 00 00 00 00 40 00 00 00 00 00 00 00  |@.......@.......|
-  00000060  10 03 00 00 00 00 00 00 10 03 00 00 00 00 00 00  |................|
+  00000060  a0 02 00 00 00 00 00 00 a0 02 00 00 00 00 00 00  |................|
   00000070  08 00 00 00 00 00 00 00 03 00 00 00 04 00 00 00  |................|
-  ... (919208 more bytes; raise --hex to see more)
+  ... (991648 more bytes; raise --hex to see more)
 
 Suggested next steps
 --------------------

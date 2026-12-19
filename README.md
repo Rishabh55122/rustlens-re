@@ -14,7 +14,8 @@ answers the first questions you ask before opening a disassembler:
   (with versions, when recorded) was it built from?
 - What is its SHA-256 fingerprint?
 
-RustLens only **reads** the file. It never executes the analyzed program.
+Analyze and diff modes only **read** files. Patch mode makes small,
+verified changes to a copy. RustLens never executes the analyzed program.
 
 ## Features
 
@@ -47,6 +48,11 @@ RustLens only **reads** the file. It never executes the analyzed program.
   crate additions and version changes, string changes, and a heuristic
   similarity score. Text or JSON; exit code 0 identical, 1 different,
   2 on errors (script-friendly, like `diff`).
+- **Patch mode** — `rustlens patch` makes small changes safely: replace a
+  text string (ASCII/UTF-16LE, same length or padded) or write raw bytes at
+  an offset with `--expect` verification. It writes a patched copy by
+  default, supports `--dry-run`, creates a `.bak` backup for `--in-place`,
+  keeps the file size unchanged, and verifies the written file.
 - **Text or JSON reports**, plus a hex preview and format-specific
   suggested next steps.
 - **Zero external crates** — builds offline with only a stable Rust
@@ -88,6 +94,15 @@ rustlens app.exe --all-strings
 # Compare two versions of an app
 rustlens diff app-v1.exe app-v2.exe
 rustlens diff old.apk new.apk --json > diff.json
+
+# Patch a copy: replace a server address (same length)
+rustlens patch app.exe --replace "old.example.com" --with "new.example.com"
+
+# Preview a byte patch without writing anything
+rustlens patch app.exe --offset 0x1234 --bytes "90 90" --expect "74 05" --dry-run
+
+# Shorter replacement, padded with spaces; edit original with .bak backup
+rustlens patch app.exe --replace "Production" --with "Test" --pad spaces --in-place
 ```
 
 | Option | Meaning | Default |
@@ -114,25 +129,25 @@ RustLens RE report
 ==================
 
 File:         ./target/release/rustlens
-Size:         897.8 KiB (919336 bytes)
-SHA-256:      b02f0b7f66ff06ed8f69ccd345ea5e069ff3da1aa0064c5cd94fa155fb0a91b8
-Entropy:      6.365 bits/byte (medium - typical of compiled code and mixed data)
+Size:         968.5 KiB (991776 bytes)
+SHA-256:      87b7bd89caf2dd30df204c6ac672d7f908832c11db1938afa9c3d01898e954eb
+Entropy:      6.536 bits/byte (medium - typical of compiled code and mixed data)
 Format:       ELF 64-bit shared object / PIE executable
 Architecture: x86_64
-  entry point: 0xbfd0
+  entry point: 0x1e800
   section headers: 33
 
 Sections
 --------
 name                         offset         size  entropy  flags
-.text                        0x7050       656651    6.300  AX PROGBITS
-.rodata                     0xa8000        38616    6.255  A PROGBITS
+.text                       0x1d800       711414    6.373  AX PROGBITS
+.rodata                      0x7590        42370    6.179  A PROGBITS
 ...
 
 Libraries, imports, and exports
 -------------------------------
 Linked libraries (3): libgcc_s.so.1, libm.so.6, libc.so.6
-Imports: 66
+Imports: 67
   (library not recorded per symbol) (66):
     _Unwind_Backtrace
     __libc_start_main
@@ -147,11 +162,11 @@ Score: 18 (likely a Rust binary)
   - Rust core library source path: library/core/src/num/flt2dec/strategy/grisu.rs
   - Demangled Rust symbols: std::sys_common::backtrace::__rust_begin_short_backtrace, std::rt::lang_start, ...
 
-Rust crates detected (13)
+Rust crates detected (3)
 -----------------------
-  core [rust-stdlib, symbol] (125 evidence)
-  std [rust-stdlib, symbol] (108 evidence)
-  alloc [rust-stdlib, symbol] (93 evidence)
+  core [rust-stdlib] (20 evidence)
+  std [rust-stdlib] (21 evidence)
+  alloc [rust-stdlib] (9 evidence)
   rustlens_re [symbol] (46 evidence)
   gimli [symbol] (28 evidence)
   ...
@@ -166,6 +181,7 @@ src/
   formats.rs  ELF / PE / Mach-O headers, sections, imports, exports
   crates.rs   Rust crate name/version extraction from paths and symbols
   diff.rs     Two-file comparison (sections, symbols, crates, strings)
+  patch.rs    Safe same-size string/byte patching
   strings.rs  ASCII + UTF-16LE extraction, classification, demangling
   hash.rs     Dependency-free SHA-256
   report.rs   Text and JSON report rendering
@@ -199,6 +215,7 @@ RustLens is a **triage** tool, not a decompiler:
 
 - [x] Import/export tables and symbol listing for PE, ELF, and Mach-O
 - [x] Crate-name extraction from Cargo registry paths and symbols
+- [x] Safe patch mode (string replacement and byte patches with backup)
 - [ ] YARA-style string rules (`--rules rules.txt`)
 - [x] Diff mode: compare two versions of an app (`rustlens diff old new`)
 - [ ] x86/x86_64 disassembly of the entry point region
@@ -208,7 +225,9 @@ RustLens is a **triage** tool, not a decompiler:
 
 Use RustLens on software you own, software you are authorized to analyze,
 CTF challenges, and security research within the rules that apply to you.
-Do not use it to bypass licensing, DRM, or access controls.
+Patch mode is for your own files and authorized testing. Do not use it to
+bypass licensing, DRM, or access controls. Patching can break code
+signatures and checksums, so test the patched copy and keep the backup.
 
 ## Tests
 
@@ -216,9 +235,10 @@ Do not use it to bypass licensing, DRM, or access controls.
 cargo test
 ```
 
-29 tests cover SHA-256 known answers, entropy bounds, string extraction and
+35 tests cover SHA-256 known answers, entropy bounds, string extraction and
 classification, symbol demangling, ELF/PE/Mach-O parsing including synthetic
-import/export tables, crate extraction, diff mode, truncated-file safety,
+import/export tables, crate extraction, diff mode, patch mode,
+truncated-file safety,
 and the CLI
 end to end.
 

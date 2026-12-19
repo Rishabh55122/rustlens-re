@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0 - 2026-12-19
+
+- Patch mode: `rustlens patch <file>` makes small, verified changes.
+  - Replace text strings in ASCII and/or UTF-16LE (`--replace`/`--with`),
+    with `--all`, `--occurrence`, `--encoding`, and `--pad spaces|zero`
+    for shorter replacements. Ambiguous matches are refused with offsets.
+  - Write raw bytes at an offset (`--offset`/`--bytes`) with optional
+    `--expect` verification of the current bytes.
+  - Writes a patched copy by default (`<name>.patched.<ext>` or
+    `--output`), `--dry-run` previews without writing, and `--in-place`
+    creates a `.bak` backup first. Existing outputs/backups are not
+    overwritten without `--force`.
+  - File size never changes; the written file is re-read and verified,
+    with before/after SHA-256 and format reported (text or JSON).
+- 35 tests, including patch unit and CLI tests.
+
 ## 0.4.0 - 2026-12-19
 
 - Diff mode: `rustlens diff <old> <new>` compares size, SHA-256, entropy,

@@ -10,6 +10,7 @@ pub mod crates;
 pub mod diff;
 pub mod formats;
 pub mod hash;
+pub mod patch;
 pub mod report;
 pub mod strings;
 
