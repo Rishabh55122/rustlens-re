@@ -60,6 +60,9 @@ verified changes to a copy. RustLens never executes the analyzed program.
   the exact patch, explains why it is the right change, and lists risks
   and alternatives. RustLens validates the proposal against the real
   file and previews it; nothing is written without `--apply`.
+- **Local web UI** — `rustlens ui` opens a drag-and-drop page in your
+  browser: analyse, compare, patch, and ask the AI assistant with
+  buttons instead of flags. Localhost-only with a session token.
 - **Text or JSON reports**, plus a hex preview and format-specific
   suggested next steps.
 - **Zero external crates** — builds offline with only a stable Rust
@@ -127,6 +130,29 @@ rustlens patch app.exe --replace "Production" --with "Test" --pad spaces --in-pl
 Exit codes: `0` on success (or identical files in diff mode), `1` when
 diff mode finds differences, `2` on usage or file errors.
 
+## Web UI (easiest way)
+
+```powershell
+rustlens ui
+```
+
+This opens RustLens in your browser at `http://127.0.0.1:7878` with a
+private session token. Four tabs:
+
+- **Analyze** — drop any app file; see format, entropy, sections,
+  libraries, imports/exports, crates, and searchable strings
+  (click a string to send it to the Patch tab)
+- **Compare two files** — drop old and new versions; see similarity
+  and exactly what was added/removed
+- **Patch** — type old/new text, preview, download the patched copy
+- **AI assistant** — describe your idea, review the validated
+  proposal, apply and download
+
+The server binds to `127.0.0.1` only, files stay in memory on your
+computer, and nothing is executed or uploaded. Options:
+`--port <n>` (0 = any free port), `--no-open` (print the URL only).
+Press Ctrl+C to stop.
+
 ## AI patch assistant
 
 Don't know what to change? Describe your idea and let a free OpenRouter
@@ -167,25 +193,25 @@ RustLens RE report
 ==================
 
 File:         ./target/release/rustlens
-Size:         1.1 MiB (1123360 bytes)
-SHA-256:      c7b7571b7dc6da626d7fdf6307b06d7af08650857c26c34414028198d07deb42
-Entropy:      6.547 bits/byte (medium - typical of compiled code and mixed data)
+Size:         1.2 MiB (1257192 bytes)
+SHA-256:      4162006a52ffc3f319658d28f7f30366c70d229e789306c81aeedc02df6c24c5
+Entropy:      6.565 bits/byte (medium - typical of compiled code and mixed data)
 Format:       ELF 64-bit shared object / PIE executable
 Architecture: x86_64
-  entry point: 0x25c70
+  entry point: 0x2f8c0
   section headers: 33
 
 Sections
 --------
 name                         offset         size  entropy  flags
-.text                       0x24c70       799814    6.364  AX PROGBITS
-.rodata                      0x8e30        62250    6.705  A PROGBITS
+.text                       0x2e8c0       873622    6.364  AX PROGBITS
+.rodata                      0xa570        89746    6.469  A PROGBITS
 ...
 
 Libraries, imports, and exports
 -------------------------------
 Linked libraries (3): libgcc_s.so.1, libm.so.6, libc.so.6
-Imports: 107
+Imports: 130
   (library not recorded per symbol) (66):
     _Unwind_Backtrace
     __libc_start_main
@@ -202,8 +228,8 @@ Score: 18 (likely a Rust binary)
 
 Rust crates detected (3)
 -----------------------
-  core [rust-stdlib] (23 evidence)
-  std [rust-stdlib] (27 evidence)
+  core [rust-stdlib] (26 evidence)
+  std [rust-stdlib] (35 evidence)
   alloc [rust-stdlib] (9 evidence)
   rustlens_re [symbol] (46 evidence)
   gimli [symbol] (28 evidence)
@@ -221,6 +247,8 @@ src/
   diff.rs     Two-file comparison (sections, symbols, crates, strings)
   patch.rs    Safe same-size string/byte patching
   ai.rs       OpenRouter AI patch assistant (proposal + validation)
+  ui.rs       Local web UI server (127.0.0.1 + session token)
+  ui.html     Web UI page (embedded in the binary)
   strings.rs  ASCII + UTF-16LE extraction, classification, demangling
   hash.rs     Dependency-free SHA-256
   report.rs   Text and JSON report rendering
@@ -256,6 +284,7 @@ RustLens is a **triage** tool, not a decompiler:
 - [x] Crate-name extraction from Cargo registry paths and symbols
 - [x] Safe patch mode (string replacement and byte patches with backup)
 - [x] AI patch assistant via OpenRouter free models (`patch --ai "idea"`)
+- [x] Local web UI (`rustlens ui`)
 - [ ] YARA-style string rules (`--rules rules.txt`)
 - [x] Diff mode: compare two versions of an app (`rustlens diff old new`)
 - [ ] x86/x86_64 disassembly of the entry point region
@@ -275,7 +304,7 @@ signatures and checksums, so test the patched copy and keep the backup.
 cargo test
 ```
 
-40 tests cover SHA-256 known answers, entropy bounds, string extraction and
+43 tests cover SHA-256 known answers, entropy bounds, string extraction and
 classification, symbol demangling, ELF/PE/Mach-O parsing including synthetic
 import/export tables, crate extraction, diff mode, patch mode, AI
 proposal parsing/validation,

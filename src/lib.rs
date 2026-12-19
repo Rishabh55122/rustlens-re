@@ -14,6 +14,7 @@ pub mod hash;
 pub mod patch;
 pub mod report;
 pub mod strings;
+pub mod ui;
 
 use formats::FormatInfo;
 use strings::FoundString;

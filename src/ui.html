@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RustLens — see inside any app file</title>
+<style>
+  :root{--bg:#0b1020;--panel:#121a33;--panel2:#0f1730;--line:#24315e;--text:#e8ecf8;
+    --muted:#9aa7c7;--accent:#ffb020;--accent2:#4cc2ff;--good:#3ddc84;--bad:#ff6b6b;--radius:16px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1000px 500px at 80% -10%,#1b2a5e 0%,var(--bg) 55%);
+    color:var(--text);min-height:100vh}
+  header{max-width:1100px;margin:0 auto;padding:28px 20px 8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--accent),#ff7a18);
+    display:grid;place-items:center;font-size:24px;color:#14100a;font-weight:800}
+  h1{margin:0;font-size:28px}.tag{color:var(--muted);margin:2px 0 0}
+  .badge{margin-left:auto;color:var(--good);border:1px solid #1f4d37;background:#0d2419;
+    padding:6px 12px;border-radius:999px;font-size:13px}
+  nav{max-width:1100px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}
+  nav button{background:var(--panel);color:var(--muted);border:1px solid var(--line);
+    padding:10px 18px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:600}
+  nav button.active{background:var(--accent);color:#14100a;border-color:var(--accent)}
+  main{max-width:1100px;margin:0 auto;padding:18px 20px 60px}
+  .tab{display:none}.tab.active{display:block}
+  .drop{border:2px dashed var(--line);border-radius:var(--radius);background:var(--panel2);
+    padding:38px 20px;text-align:center;cursor:pointer;transition:.15s}
+  .drop:hover,.drop.over{border-color:var(--accent);background:#16204a}
+  .drop .big{font-size:19px;font-weight:700}
+  .drop .small{color:var(--muted);margin-top:6px;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .card h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+  .num{font-size:26px;font-weight:800}.sub{color:var(--muted);font-size:13px;word-break:break-all}
+  .meter{height:10px;background:#0a0f22;border-radius:99px;overflow:hidden;margin-top:8px}
+  .meter>div{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--bad))}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:7px 8px;border-bottom:1px solid #1c2850;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}
+  .chip{display:inline-block;background:#1a2650;border:1px solid var(--line);color:var(--accent2);
+    border-radius:999px;padding:2px 9px;font-size:12px;margin:1px 2px}
+  .chip.url{color:var(--good)}.chip.sensitive-keyword{color:var(--bad)}
+  input[type=text],select,textarea{width:100%;background:#0a0f22;color:var(--text);
+    border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px}
+  label{display:block;margin:12px 0 6px;color:var(--muted);font-size:14px;font-weight:600}
+  .btn{background:var(--accent);color:#14100a;border:0;border-radius:11px;padding:12px 20px;
+    font-size:15px;font-weight:800;cursor:pointer}
+  .btn.secondary{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  .msg{margin-top:14px;padding:13px 15px;border-radius:12px;display:none;white-space:pre-wrap}
+  .msg.ok{display:block;background:#0d2419;border:1px solid #1f4d37}
+  .msg.err{display:block;background:#2a1116;border:1px solid #5e2430}
+  .msg.info{display:block;background:#101d42;border:1px solid var(--line)}
+  .scroll{max-height:420px;overflow:auto}
+  .added{color:var(--good)}.removed{color:var(--bad)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+  .hint{color:var(--muted);font-size:13px;margin-top:8px}
+  .clickable{cursor:pointer}.clickable:hover{color:var(--accent)}
+  footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">R</div>
+  <div><h1>RustLens</h1>
+  <p class="tag">See inside any app file — analyse, compare, patch, ask AI.</p></div>
+  <div class="badge">🔒 Local only · files never leave this computer</div>
+</header>
+<nav>
+  <button data-tab="analyze" class="active">🔍 Analyze</button>
+  <button data-tab="diff">⚖️ Compare two files</button>
+  <button data-tab="patch">🛠️ Patch</button>
+  <button data-tab="ai">🤖 AI assistant</button>
+</nav>
+<main>
+  <section id="tab-analyze" class="tab active">
+    <div class="drop" id="drop-a">
+      <div class="big">Drop an app file here, or click to choose</div>
+      <div class="small">.exe · .dll · .so · .apk · any binary — it is only read, never run</div>
+      <input type="file" id="file-a" hidden>
+    </div>
+    <div class="msg" id="analyze-msg"></div>
+    <div id="analyze-result"></div>
+  </section>
+
+  <section id="tab-diff" class="tab">
+    <div class="two">
+      <div class="drop" id="drop-old"><div class="big">Old version</div>
+        <div class="small" id="old-name">Drop or click</div>
+        <input type="file" id="file-old" hidden></div>
+      <div class="drop" id="drop-new"><div class="big">New version</div>
+        <div class="small" id="new-name">Drop or click</div>
+        <input type="file" id="file-new" hidden></div>
+    </div>
+    <div class="row"><button class="btn" id="diff-btn" disabled>Compare</button></div>
+    <div class="msg" id="diff-msg"></div>
+    <div id="diff-result"></div>
+  </section>
+
+  <section id="tab-patch" class="tab">
+    <div class="card">
+      <h3>Change text inside the file</h3>
+      <p class="sub" id="patch-file">First drop a file in the Analyze tab.</p>
+      <label>Old text (must exist in the file)</label>
+      <input type="text" id="patch-old" placeholder="old.example.com">
+      <label>New text (same length, or shorter with padding)</label>
+      <input type="text" id="patch-new" placeholder="new.example.com">
+      <div class="hint" id="patch-len"></div>
+      <label>Encoding</label>
+      <select id="patch-encoding">
+        <option value="both">Both (ASCII + UTF-16LE)</option>
+        <option value="ascii">ASCII only</option>
+        <option value="utf16le">UTF-16LE only (Windows wide text)</option>
+      </select>
+      <label>Padding for shorter text</label>
+      <select id="patch-pad">
+        <option value="none">None (exact same length)</option>
+        <option value="spaces">Pad with spaces</option>
+        <option value="zero">Pad with zero bytes</option>
+      </select>
+      <label style="font-weight:400"><input type="checkbox" id="patch-all" style="width:auto">
+        Replace every occurrence</label>
+      <div class="row">
+        <button class="btn secondary" id="patch-preview">Preview</button>
+        <button class="btn" id="patch-download" disabled>Download patched copy</button>
+      </div>
+      <div class="msg" id="patch-msg"></div>
+      <p class="hint">Your original file is never changed. Patching can break a digital
+      signature or checksum — test the patched copy, and only patch software you own
+      or are allowed to modify.</p>
+    </div>
+  </section>
+
+  <section id="tab-ai" class="tab">
+    <div class="card">
+      <h3>Tell the AI your idea</h3>
+      <p class="sub" id="ai-file">First drop a file in the Analyze tab.</p>
+      <label>Your idea, in plain words</label>
+      <textarea id="ai-idea" rows="3"
+        placeholder="I want this app to use new.example.com instead of the old server"></textarea>
+      <label>Model (free by default)</label>
+      <input type="text" id="ai-model" placeholder="openrouter/free">
+      <label style="font-weight:400"><input type="checkbox" id="ai-no-strings" style="width:auto">
+        Keep strings private (do not send extracted text)</label>
+      <div class="row">
+        <button class="btn" id="ai-ask">Ask AI</button>
+        <button class="btn secondary" id="ai-apply" disabled>Apply AI patch &amp; download</button>
+      </div>
+      <div class="msg" id="ai-msg"></div>
+      <div id="ai-result"></div>
+      <p class="hint">Needs a free OpenRouter key in the <span class="mono">OPENROUTER_API_KEY</span>
+      environment variable. Only an analysis summary is sent — never your file.
+      The AI proposes; RustLens validates; nothing is written until you apply.</p>
+    </div>
+  </section>
+</main>
+<footer>RustLens UI runs on 127.0.0.1 only, with a private session token.
+Close this tab and press Ctrl+C in the terminal to stop it.</footer>
+<script>
+const token = new URLSearchParams(location.search).get("token") || "";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let aiPatch = null, haveOld = false, haveNew = false;
+
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    $("tab-" + btn.dataset.tab).classList.add("active");
+  };
+});
+function showMsg(id, kind, text) {
+  const el = $(id); el.className = "msg " + kind; el.textContent = text;
+}
+async function api(path, options = {}) {
+  const sep = path.includes("?") ? "&" : "?";
+  const res = await fetch(path + sep + "token=" + encodeURIComponent(token), options);
+  const type = res.headers.get("content-type") || "";
+  if (type.includes("application/json")) {
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Something went wrong");
+    return data;
+  }
+  if (!res.ok) throw new Error(await res.text());
+  return res;
+}
+function wireDrop(dropId, inputId, handler) {
+  const drop = $(dropId), input = $(inputId);
+  drop.onclick = () => input.click();
+  input.onchange = () => input.files[0] && handler(input.files[0]);
+  ["dragover","dragenter"].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault(); drop.classList.add("over");
+  }));
+  ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault(); drop.classList.remove("over");
+  }));
+  drop.addEventListener("drop", e => {
+    const file = e.dataTransfer.files[0];
+    if (file) handler(file);
+  });
+}
+async function upload(slot, file) {
+  return api("/api/upload?slot=" + slot + "&name=" + encodeURIComponent(file.name),
+    { method: "POST", body: file });
+}
+wireDrop("drop-a", "file-a", async file => {
+  showMsg("analyze-msg", "info", "Analysing " + file.name + " …");
+  try {
+    const data = await upload("a", file);
+    $("patch-file").textContent = "File: " + data.name;
+    $("ai-file").textContent = "File: " + data.name;
+    $("analyze-msg").className = "msg";
+    renderAnalysis(data);
+  } catch (err) { showMsg("analyze-msg", "err", err.message); }
+});
+function renderAnalysis(d) {
+  const entropyPct = Math.min(100, d.entropy / 8 * 100);
+  const entropyNote = d.entropy > 7.2 ? "Very high — maybe packed or encrypted"
+    : d.entropy > 6 ? "Medium — typical compiled code" : "Low — lots of repeated data";
+  let html = `<div class="grid">
+    <div class="card"><h3>File</h3><div class="num" style="font-size:19px">${esc(d.name)}</div>
+      <div class="sub">${esc(d.size_human)} (${d.size.toLocaleString()} bytes)</div></div>
+    <div class="card"><h3>Format</h3><div class="num" style="font-size:19px">${esc(d.format)}</div>
+      <div class="sub">${esc(d.architecture)}</div></div>
+    <div class="card"><h3>Entropy</h3><div class="num">${d.entropy.toFixed(2)}</div>
+      <div class="meter"><div style="width:${entropyPct}%"></div></div>
+      <div class="sub">${entropyNote}</div></div>
+    <div class="card"><h3>Rust score</h3><div class="num">${d.rust_score}</div>
+      <div class="sub">${d.likely_rust ? "Likely built with Rust" : "No strong Rust signs"}</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>SHA-256 fingerprint</h3>
+    <div class="mono">${esc(d.sha256)}</div></div>`;
+  if (d.details.length) {
+    html += `<div class="card" style="margin-top:14px"><h3>Details</h3><table>` +
+      d.details.map(x => `<tr><td>${esc(x.key)}</td><td class="mono">${esc(x.value)}</td></tr>`).join("") +
+      `</table></div>`;
+  }
+  if (d.sections.length) {
+    html += `<div class="card" style="margin-top:14px"><h3>Sections (${d.sections.length})</h3>
+      <div class="scroll"><table><tr><th>Name</th><th>Offset</th><th>Size</th><th>Entropy</th><th>Flags</th></tr>` +
+      d.sections.map(s => `<tr><td class="mono">${esc(s.name)}</td><td class="mono">0x${s.offset.toString(16)}</td>
+        <td>${s.size.toLocaleString()}</td><td>${s.entropy.toFixed(2)}</td><td>${esc(s.flags)}</td></tr>`).join("") +
+      `</table></div></div>`;
+  }
+  if (d.libraries.length || d.imports_total || d.exports_total) {
+    html += `<div class="two" style="margin-top:14px">
+      <div class="card"><h3>Libraries (${d.libraries.length})</h3>` +
+      (d.libraries.map(l => `<span class="chip">${esc(l)}</span>`).join("") || '<span class="sub">None found</span>') +
+      `<h3 style="margin-top:16px">Imports (${d.imports_total})</h3><div class="scroll"><table>` +
+      d.imports.map(i => `<tr><td class="mono">${esc(i.library ? i.library + "!" : "")}${esc(i.name)}${i.delay_load ? " (delay)" : ""}</td></tr>`).join("") +
+      `</table></div></div>
+      <div class="card"><h3>Exports (${d.exports_total})</h3><div class="scroll"><table>` +
+      (d.exports.map(e => `<tr><td class="mono">${esc(e.name)}${e.forwarder ? " → " + esc(e.forwarder) : ""}</td></tr>`).join("") ||
+        '<tr><td class="sub">None found</td></tr>') +
+      `</table></div></div></div>`;
+  }
+  if (d.crates.length) {
+    html += `<div class="card" style="margin-top:14px"><h3>Rust crates (${d.crates.length})</h3>` +
+      d.crates.map(c => `<span class="chip">${esc(c.name)}${c.versions.length ? " " + esc(c.versions.join(", ")) : ""}</span>`).join("") +
+      `</div>`;
+  }
+  html += `<div class="card" style="margin-top:14px"><h3>Strings (${d.strings_total} shown of ${d.total_string_runs} runs)</h3>
+    <input type="text" id="string-search" placeholder="Search strings… e.g. http, .dll, error">
+    <div class="scroll" style="margin-top:10px"><table id="string-table">
+    <tr><th>Offset</th><th>Text (click to patch)</th><th>Hints</th></tr>` +
+    d.strings.map(s => `<tr data-text="${esc(s.text.toLowerCase())}">
+      <td class="mono">0x${s.offset.toString(16)}</td>
+      <td class="mono clickable" title="Use in Patch tab" onclick="useString(this)">${esc(s.text)}</td>
+      <td>${s.categories.map(c => `<span class="chip ${esc(c)}">${esc(c)}</span>`).join("")}</td></tr>`).join("") +
+    `</table></div></div>`;
+  $("analyze-result").innerHTML = html;
+  $("string-search").oninput = e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll("#string-table tr[data-text]").forEach(row => {
+      row.style.display = row.dataset.text.includes(q) ? "" : "none";
+    });
+  };
+}
+window.useString = cell => {
+  $("patch-old").value = cell.textContent;
+  updatePatchLen();
+  document.querySelector('[data-tab="patch"]').click();
+};
+wireDrop("drop-old", "file-old", async file => {
+  try { await upload("a", file); haveOld = true;
+    $("old-name").textContent = file.name; updateDiffBtn();
+    $("patch-file").textContent = "File: " + file.name;
+    $("ai-file").textContent = "File: " + file.name;
+  } catch (err) { showMsg("diff-msg", "err", err.message); }
+});
+wireDrop("drop-new", "file-new", async file => {
+  try { await upload("b", file); haveNew = true;
+    $("new-name").textContent = file.name; updateDiffBtn();
+  } catch (err) { showMsg("diff-msg", "err", err.message); }
+});
+function updateDiffBtn() { $("diff-btn").disabled = !(haveOld && haveNew); }
+$("diff-btn").onclick = async () => {
+  showMsg("diff-msg", "info", "Comparing …");
+  try {
+    const d = await api("/api/diff");
+    $("diff-msg").className = "msg";
+    const list = (title, added, removed) => {
+      if (!added.length && !removed.length) return "";
+      return `<div class="card" style="margin-top:14px"><h3>${title}</h3>
+        <div class="scroll"><table>` +
+        added.map(x => `<tr><td class="added mono">+ ${esc(x)}</td></tr>`).join("") +
+        removed.map(x => `<tr><td class="removed mono">− ${esc(x)}</td></tr>`).join("") +
+        `</table></div></div>`;
+    };
+    $("diff-result").innerHTML = `<div class="grid">
+      <div class="card"><h3>Similarity</h3><div class="num">${(d.similarity * 100).toFixed(1)}%</div>
+        <div class="sub">${d.identical ? "Files are identical" : esc(d.old_name) + " → " + esc(d.new_name)}</div></div>
+      <div class="card"><h3>Size</h3><div class="num" style="font-size:19px">${d.old_size.toLocaleString()} → ${d.new_size.toLocaleString()}</div>
+        <div class="sub">bytes</div></div>
+      <div class="card"><h3>Strings</h3><div class="num" style="font-size:19px">
+        <span class="added">+${d.strings_added_total}</span> <span class="removed">−${d.strings_removed_total}</span></div>
+        <div class="sub">${d.common_strings} common</div></div>
+    </div>` +
+      list("Sections", d.sections_added, d.sections_removed) +
+      list("Libraries", d.libraries_added, d.libraries_removed) +
+      list("Imports", d.imports_added, d.imports_removed) +
+      list("Exports", d.exports_added, d.exports_removed) +
+      list("Crates", d.crates_added.concat(d.crates_changed), d.crates_removed) +
+      list("Strings added / removed", d.strings_added, d.strings_removed);
+  } catch (err) { showMsg("diff-msg", "err", err.message); }
+};
+function patchParams(mode) {
+  const p = new URLSearchParams({
+    old: $("patch-old").value, new: $("patch-new").value,
+    encoding: $("patch-encoding").value, pad: $("patch-pad").value,
+    all: $("patch-all").checked ? "1" : "0", mode
+  });
+  return "/api/patch?" + p.toString();
+}
+function updatePatchLen() {
+  const o = $("patch-old").value.length, n = $("patch-new").value.length;
+  $("patch-len").textContent = o || n
+    ? `Old: ${o} characters · New: ${n} characters` +
+      (n > o ? " — new text is longer, patching will refuse (file size must stay the same)"
+       : n < o ? " — shorter is OK with padding" : " — same length, perfect")
+    : "";
+}
+$("patch-old").oninput = updatePatchLen;
+$("patch-new").oninput = updatePatchLen;
+$("patch-preview").onclick = async () => {
+  try {
+    const d = await api(patchParams("preview"), { method: "POST" });
+    $("patch-download").disabled = false;
+    showMsg("patch-msg", "ok",
+      "Preview OK: " + d.description + "\nOffsets: " + d.offsets.join(", ") +
+      "\nSize stays " + d.size.toLocaleString() + " bytes.\nSHA-256 after: " + d.sha_after);
+  } catch (err) {
+    $("patch-download").disabled = true;
+    showMsg("patch-msg", "err", err.message);
+  }
+};
+$("patch-download").onclick = async () => {
+  try {
+    const res = await api(patchParams("download"), { method: "POST" });
+    downloadBlob(await res.blob(), res);
+    showMsg("patch-msg", "ok", "Patched copy downloaded. Your original file is unchanged.");
+  } catch (err) { showMsg("patch-msg", "err", err.message); }
+};
+function downloadBlob(blob, res) {
+  const disposition = res.headers.get("content-disposition") || "";
+  const match = disposition.match(/filename="([^"]+)"/);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = match ? match[1] : "patched.bin";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+$("ai-ask").onclick = async () => {
+  showMsg("ai-msg", "info", "Asking the AI … free models can take a little while.");
+  $("ai-apply").disabled = true; aiPatch = null;
+  try {
+    const p = new URLSearchParams({
+      idea: $("ai-idea").value, model: $("ai-model").value,
+      no_strings: $("ai-no-strings").checked ? "1" : "0"
+    });
+    const d = await api("/api/ai?" + p.toString(), { method: "POST" });
+    $("ai-msg").className = "msg";
+    let html = `<div class="card" style="margin-top:14px">
+      <h3>AI answer · ${esc(d.model)} · confidence ${Math.round(d.confidence * 100)}%</h3>
+      <p>${esc(d.explanation)}</p>`;
+    if (d.risks.length) html += "<p><b>Risks:</b></p><ul>" +
+      d.risks.map(r => `<li>${esc(r)}</li>`).join("") + "</ul>";
+    if (d.alternatives.length) html += "<p><b>Alternatives:</b></p><ul>" +
+      d.alternatives.map(r => `<li>${esc(r)}</li>`).join("") + "</ul>";
+    if (d.patch && d.patch.type === "replace") {
+      html += `<p><b>Proposed change:</b></p>
+        <p class="mono removed">− ${esc(d.patch.old)}</p>
+        <p class="mono added">+ ${esc(d.patch.new)}</p>`;
+      if (d.validation && d.validation.ok) {
+        html += `<p class="added">✔ Validated against your file at ${d.validation.offsets.join(", ")}.
+          Click “Apply AI patch &amp; download” to write the patched copy.</p>`;
+        aiPatch = d.patch; $("ai-apply").disabled = false;
+      } else if (d.validation) {
+        html += `<p class="removed">✘ RustLens rejected this proposal: ${esc(d.validation.error)}</p>`;
+      }
+    } else if (d.patch) {
+      html += `<p><b>Proposed byte patch</b> at offset ${d.patch.offset}: <span class="mono">${esc(d.patch.bytes)}</span>.
+        Use the CLI for byte patches: <span class="mono">rustlens patch file --offset ${d.patch.offset} --bytes "${esc(d.patch.bytes)}"</span></p>`;
+    } else {
+      html += `<p>${esc(d.impossible_reason || "The AI did not propose a patch.")}</p>`;
+    }
+    html += "</div>";
+    $("ai-result").innerHTML = html;
+  } catch (err) { showMsg("ai-msg", "err", err.message); }
+};
+$("ai-apply").onclick = async () => {
+  if (!aiPatch) return;
+  $("patch-old").value = aiPatch.old;
+  $("patch-new").value = aiPatch.new;
+  $("patch-encoding").value = aiPatch.encoding;
+  $("patch-pad").value = aiPatch.pad;
+  $("patch-all").checked = !!aiPatch.all;
+  try {
+    const res = await api(patchParams("download"), { method: "POST" });
+    downloadBlob(await res.blob(), res);
+    showMsg("ai-msg", "ok", "AI patch applied and downloaded. Your original file is unchanged.");
+  } catch (err) { showMsg("ai-msg", "err", err.message); }
+};
+</script>
+</body>
+</html>

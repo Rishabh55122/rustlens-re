@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0 - 2026-12-19
+
+- Local web UI: `rustlens ui [--port <n>] [--no-open]` serves a
+  drag-and-drop page on 127.0.0.1 with a random session token.
+  Tabs: Analyze (cards, sections, libraries, imports/exports, crates,
+  searchable strings; click a string to patch it), Compare two files
+  (similarity + added/removed), Patch (preview + download patched
+  copy), and AI assistant (idea, explanation, validation, apply).
+- Files stay in memory on the local machine, are never executed or
+  uploaded; originals are never modified. Still zero crate
+  dependencies (std-only HTTP server, embedded HTML page).
+- 43 tests, including UI JSON/query handling; all UI endpoints
+  verified live against a running server.
+
 ## 0.6.0 - 2026-12-19
 
 - AI patch assistant: `rustlens patch <file> --ai "<your idea>"` asks an

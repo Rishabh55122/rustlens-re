@@ -2,22 +2,22 @@ RustLens diff report
 ====================
 
 Old: ./target/debug/rustlens
-     15.5 MiB (16301360 bytes)
-     SHA-256: 72ce78f3985e5b28aed1957fe4826ea1fa4322be4253229a671d64a0bece409e
+     16.7 MiB (17533432 bytes)
+     SHA-256: 5251c9b2b6294a70b4f9bd55d15f2e96fbf74177178c2242fd67c823df38b720
 New: ./target/release/rustlens
-     1.1 MiB (1123360 bytes)
-     SHA-256: c7b7571b7dc6da626d7fdf6307b06d7af08650857c26c34414028198d07deb42
+     1.2 MiB (1257192 bytes)
+     SHA-256: 4162006a52ffc3f319658d28f7f30366c70d229e789306c81aeedc02df6c24c5
 
-Verdict: files differ. Similarity: 43.5% (heuristic: strings/imports/exports/sections/crates overlap)
-Size: 16301360 -> 1123360 bytes (-15178000 bytes, -93.1%)
-Entropy: 6.176 -> 6.547 bits/byte (+0.371)
+Verdict: files differ. Similarity: 45.3% (heuristic: strings/imports/exports/sections/crates overlap)
+Size: 17533432 -> 1257192 bytes (-16276240 bytes, -92.8%)
+Entropy: 6.178 -> 6.565 bits/byte (+0.387)
 Format: ELF 64-bit shared object / PIE executable (x86_64) in both
 Rust score: 18 -> 18
-Strings: 1959 common, 2567 added, 46046 removed
+Strings: 2626 common, 2767 added, 48544 removed
 
 Sections
 --------
-Removed (9):
+Removed (8):
   .debug_abbrev
   .debug_aranges
   .debug_gdb_scripts
@@ -26,33 +26,26 @@ Removed (9):
   .debug_loc
   .debug_ranges
   .debug_str
-  .tdata
-Changed (24):
-  .bss: 220 -> 195 bytes (-25), entropy 0.000 -> 0.000
-  .data: 2648 -> 2624 bytes (-24), entropy 0.062 -> 0.059
-  .data.rel.ro: 29920 -> 9376 bytes (-20544), entropy 1.473 -> 1.373
-  .dynamic: 480 -> 464 bytes (-16), entropy 1.875 -> 1.813
-  .dynstr: 1776 -> 1596 bytes (-180), entropy 4.882 -> 4.875
-  .dynsym: 2784 -> 2592 bytes (-192), entropy 1.064 -> 1.050
-  .eh_frame: 155164 -> 45208 bytes (-109956), entropy 4.890 -> 5.249
-  .eh_frame_hdr: 44268 -> 6772 bytes (-37496), entropy 5.880 -> 5.411
-  .gcc_except_table: 50240 -> 17356 bytes (-32884), entropy 5.779 -> 6.375
-  .gnu.version: 232 -> 216 bytes (-16), entropy 2.132 -> 2.010
-  ... (14 more; raise --max-symbols to see more)
+Changed (23):
+  .bss: 228 -> 211 bytes (-17), entropy 0.000 -> 0.000
+  .data.rel.ro: 32096 -> 10440 bytes (-21656), entropy 1.463 -> 1.363
+  .dynamic: 480 -> 464 bytes (-16), entropy 1.870 -> 1.828
+  .dynstr: 1990 -> 1937 bytes (-53), entropy 4.847 -> 4.829
+  .dynsym: 3192 -> 3144 bytes (-48), entropy 1.079 -> 1.076
+  .eh_frame: 175292 -> 50960 bytes (-124332), entropy 4.886 -> 5.252
+  .eh_frame_hdr: 50172 -> 7596 bytes (-42576), entropy 5.952 -> 5.430
+  .gcc_except_table: 57372 -> 20480 bytes (-36892), entropy 5.791 -> 6.344
+  .gnu.version: 266 -> 262 bytes (-4), entropy 2.117 -> 2.070
+  .gnu.version_r: 464 -> 416 bytes (-48), entropy 3.493 -> 3.495
+  ... (13 more; raise --max-symbols to see more)
 
 Libraries, imports, and exports
 -------------------------------
 Libraries removed (1):
   ld-linux-x86-64.so.2
-Imports removed (8):
-  __cxa_thread_atexit_impl
+Imports removed (2):
   __tls_get_addr
-  pthread_attr_getguardsize
-  pthread_key_create
-  pthread_key_delete
-  pthread_setspecific
   splice
-  writev
 
 Rust crates
 -----------
@@ -63,27 +56,27 @@ Crates removed (3):
 
 Strings
 -------
-Strings added (2567):
+Strings added (2767):
   panicked atRust panic message.cargo/registryCargo registry source pathcargo/registry/srcRust core library source pathlibrary/std/srcRust std library source pathrustc reference.rsRust source file path::Rust-style modul...
   Replacement text is identical to the original text.internal error: entered unreachable code: encode one encoding at a time/registry/src//git/checkouts//library/rust-stdlibworkspace-pathcargo-gitsymbol_ZNAPKZIPJARWebAs...
   assertion failed: other > 0assertion failed: noborrowassertion failed: digits < 200000000000000000000000000000000000000000000000000000000000000000permission deniedconnection refusednetwork unreachableconnection aborte...
   assertion failed: out_pos + 3 < out_slice.len()assertion failed: (source_pos + 3) & out_buf_size_mask < out_slice.len()assertion failed: out_pos + 1 < out_slice.len()assertion failed: (source_pos + 1) & out_buf_size_m...
-  wait() should either return Ok or panicshort read on the CLOEXEC pipeinternal error: entered unreachable code: waitid with WEXITED should not return None/Once instance has previously been poisonedassertion failed: old...
   Unknown binary dataPlain textJava class file or Mach-O fat binarygzip compressed dataGIF imageJPEG imagePNG imagePDF documentWebAssembly moduleversionAndroidManifest.xmlclasses.dexMETA-INF/MANIFEST.MFZIP archiveJava J...
   OsCustomConnectionRefusedConnectionResetHostUnreachableNetworkUnreachableConnectionAbortedNotConnectedAddrInUseNetworkDownBrokenPipeAlreadyExistsWouldBlockNotADirectoryIsADirectoryDirectoryNotEmptyReadOnlyFilesystemFi...
-  _RINvNtNtNtCsiNekjdl96nZ_4core5slice4sort6stable14driftsort_mainTTNtNtCs5SeityxpVkl_5alloc6string6StringB11_INtNtB8_6option6OptionyEbERNtNtCsf7XaBvo91S2_11rustlens_re7formats6ImportENCINvMNtB15_5sliceSBZ_7sort_byNCINv...
-  _RINvNtNtNtCsiNekjdl96nZ_4core5slice4sort6stable14driftsort_mainTTNtNtCs5SeityxpVkl_5alloc6string6StringB11_INtNtB8_6option6OptionyEbERNtNtCsf7XaBvo91S2_11rustlens_re7formats6ImportENCINvMNtB15_5sliceSBZ_7sort_byNCINv...
-  _RINvNtNtNtNtCsiNekjdl96nZ_4core5slice4sort6shared9smallsort25insertion_sort_shift_leftTTNtNtCs5SeityxpVkl_5alloc6string6StringINtNtBa_6option6OptionyEERNtNtCsf7XaBvo91S2_11rustlens_re7formats6ExportENCINvMNtB1s_5slic...
-  ... (2557 more; raise --max-strings to see more)
-Strings removed (46046):
+  _RINvNtNtNtCsiNekjdl96nZ_4core5slice4sort6stable14driftsort_mainTTNtNtCs5SeityxpVkl_5alloc6string6StringB11_INtNtB8_6option6OptionyEbERNtNtCs1Szlndb4n4q_11rustlens_re7formats6ImportENCINvMNtB15_5sliceSBZ_7sort_byNCINv...
+  _RINvNtNtNtCsiNekjdl96nZ_4core5slice4sort6stable14driftsort_mainTTNtNtCs5SeityxpVkl_5alloc6string6StringB11_INtNtB8_6option6OptionyEbERNtNtCs1Szlndb4n4q_11rustlens_re7formats6ImportENCINvMNtB15_5sliceSBZ_7sort_byNCINv...
+  _RINvNtNtNtNtCsiNekjdl96nZ_4core5slice4sort6shared9smallsort25insertion_sort_shift_leftTTNtNtCs5SeityxpVkl_5alloc6string6StringINtNtBa_6option6OptionyEERNtNtCs1Szlndb4n4q_11rustlens_re7formats6ExportENCINvMNtB1s_5slic...
+  _RINvNtNtNtCsiNekjdl96nZ_4core5slice4sort6stable14driftsort_mainTTNtNtCs5SeityxpVkl_5alloc6string6StringINtNtB8_6option6OptionyEERNtNtCs1Szlndb4n4q_11rustlens_re7formats6ExportENCINvMNtB15_5sliceSBZ_7sort_byNCINvXs1o_...
+  ... (2757 more; raise --max-strings to see more)
+Strings removed (48544):
   try_fold<core::slice::iter::Iter<core::io::io_slice::IoSlice>, usize, core::iter::adapters::filter::filter_try_fold::{closure_env#0}<&core::io::io_slice::IoSlice, usize, core::ops::control_flow::ControlFlow<core::ops:...
   try_fold<core::slice::iter::Iter<core::io::io_slice::IoSlice>, alloc::io::buffered::linewritershim::{impl#0}::write_vectored_scanned::{closure_env#1}<std::io::stdio::StdoutRaw>, usize, core::iter::adapters::map::map_t...
   {closure#0}<&core::io::io_slice::IoSlice, usize, core::ops::control_flow::ControlFlow<core::ops::try_trait::NeverShortCircuit<usize>, usize>, alloc::io::buffered::linewritershim::{impl#0}::write_vectored_scanned::{clo...
   falseExpected ':' in JSON objectUnterminated JSON stringUnterminated JSON escapeBad unicode escape\uInvalid JSON escapeExpected JSON stringYou are the patch assistant inside RustLens, a binary triage tool. The user de...
   try_fold<usize, core::iter::adapters::filter::Filter<core::slice::iter::Iter<core::io::io_slice::IoSlice>, alloc::io::buffered::linewritershim::{impl#0}::write_vectored_scanned::{closure_env#1}<std::io::stdio::StdoutR...
+  This indicates a bug in the program. This Undefined Behavior check is optional, and cannot be relied on for safety.failed to write whole buffercould not resolve to any addressesELFWindows PEMach-OAPKZIPJARWebAssemblyC...
   try_fold<core::slice::iter::Iter<object::elf::SectionHeader64<object::endian::LittleEndian>>, (), core::iter::adapters::enumerate::{impl#1}::try_fold::enumerate::{closure_env#0}<&object::elf::SectionHeader64<object::e...
   try_fold<core::slice::iter::Iter<object::elf::SectionHeader64<object::endian::LittleEndian>>, (), core::iter::adapters::enumerate::{impl#1}::try_fold::enumerate::{closure_env#0}<&object::elf::SectionHeader64<object::e...
-  This indicates a bug in the program. This Undefined Behavior check is optional, and cannot be relied on for safety.ELFWindows PEMach-OAPKZIPJARWebAssemblyCheck the strings and hex preview above for format clues, then ...
   try_fold<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::slice::iter::Iter<core::io::io_slice::IoSlice>, alloc::io::buffered::linewritershim::{impl#0}::write_vectored_scanned::{closure_env#1}...
   {closure#0}<&core::io::io_slice::IoSlice, usize, usize, core::ops::control_flow::ControlFlow<core::ops::try_trait::NeverShortCircuit<usize>, usize>, alloc::io::buffered::linewritershim::{impl#0}::write_vectored_scanne...
-  ... (46036 more; raise --max-strings to see more)
+  ... (48534 more; raise --max-strings to see more)

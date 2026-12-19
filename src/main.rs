@@ -23,6 +23,7 @@ USAGE:
     rustlens patch <file> --replace <old-text> --with <new-text> [patch options]
     rustlens patch <file> --offset <n> --bytes <hex> [patch options]
     rustlens patch <file> --ai \"<your idea in plain words>\" [--apply]
+    rustlens ui [--port <n>] [--no-open]   Open the local web UI in your browser
 
 OPTIONS:
     --json              Print a JSON report instead of text
@@ -64,6 +65,7 @@ EXAMPLES:
     rustlens patch app.exe --offset 0x1234 --bytes \"90 90\" --expect \"74 05\" --dry-run
     rustlens patch app.exe --ai \"change the server address to new.example.com\"
     rustlens patch app.exe --ai \"rename the app title to MyApp\" --apply
+    rustlens ui
 
 Diff mode exits 0 when files are identical, 1 when they differ, 2 on errors.
 Analyze and diff never modify files. Patch mode writes a copy by default,
@@ -80,6 +82,7 @@ enum Mode {
     Analyze,
     Diff,
     Patch,
+    Ui,
 }
 
 #[derive(Default)]
@@ -110,6 +113,8 @@ struct Cli {
     min_string: usize,
     report: ReportOptions,
     patch: PatchArgs,
+    ui_port: u16,
+    ui_no_open: bool,
 }
 
 enum ParseResult {
@@ -135,6 +140,8 @@ fn parse_args(args: Vec<String>) -> ParseResult {
     let mut json = false;
     let mut min_string = 4usize;
     let mut report = ReportOptions::default();
+    let mut ui_port = 7878u16;
+    let mut ui_no_open = false;
     let mut iter = args.into_iter().peekable();
     let mut only_path = false;
 
@@ -147,6 +154,7 @@ fn parse_args(args: Vec<String>) -> ParseResult {
             "analyze" if paths.is_empty() && mode == Mode::Analyze => {}
             "diff" if paths.is_empty() && mode == Mode::Analyze => mode = Mode::Diff,
             "patch" if paths.is_empty() && mode == Mode::Analyze => mode = Mode::Patch,
+            "ui" if paths.is_empty() && mode == Mode::Analyze => mode = Mode::Ui,
             "-h" | "--help" => return ParseResult::Exit(HELP.to_string(), 0),
             "-V" | "--version" => {
                 return ParseResult::Exit(format!("rustlens {VERSION}\n"), 0);
@@ -223,6 +231,11 @@ fn parse_args(args: Vec<String>) -> ParseResult {
             "--dry-run" => patch.dry_run = true,
             "--all" => patch.all = true,
             "--force" => patch.force = true,
+            "--no-open" => ui_no_open = true,
+            "--port" => match parse_usize("--port", iter.next(), 0, 65_535) {
+                Ok(value) => ui_port = value as u16,
+                Err(message) => return ParseResult::Exit(message, 2),
+            },
             "--" => only_path = true,
             _ if arg.starts_with("--min-string=") => {
                 let value = arg["--min-string=".len()..].to_string();
@@ -269,10 +282,16 @@ fn parse_args(args: Vec<String>) -> ParseResult {
         }
     }
 
-    let expected = if mode == Mode::Diff { 2 } else { 1 };
+    let expected = match mode {
+        Mode::Diff => 2,
+        Mode::Ui => 0,
+        _ => 1,
+    };
     if paths.len() != expected {
         let message = if mode == Mode::Diff {
             "Diff mode needs exactly two files: rustlens diff <old> <new>.".to_string()
+        } else if mode == Mode::Ui {
+            "UI mode takes no file: rustlens ui [--port <n>] [--no-open].".to_string()
         } else if paths.is_empty() {
             "No file given. Run rustlens --help for usage.".to_string()
         } else {
@@ -287,6 +306,8 @@ fn parse_args(args: Vec<String>) -> ParseResult {
         min_string,
         report,
         patch,
+        ui_port,
+        ui_no_open,
     }))
 }
 
@@ -639,6 +660,10 @@ fn execute_patch(
 }
 
 fn run(cli: Cli) -> Result<(String, u8), String> {
+    if cli.mode == Mode::Ui {
+        rustlens_re::ui::serve(cli.ui_port, !cli.ui_no_open)?;
+        return Ok((String::new(), 0));
+    }
     if cli.mode == Mode::Patch {
         return run_patch(&cli);
     }
