@@ -5,6 +5,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use rustlens_re::ai::{ask_openrouter, DEFAULT_MODEL};
 use rustlens_re::analyze;
 use rustlens_re::diff::{diff_analyses, render_diff_json, render_diff_text};
 use rustlens_re::patch::{apply_patch, parse_hex, parse_offset, Encoding, Pad, PatchOperation};
@@ -21,6 +22,7 @@ USAGE:
     rustlens diff <old-file> <new-file> [options]
     rustlens patch <file> --replace <old-text> --with <new-text> [patch options]
     rustlens patch <file> --offset <n> --bytes <hex> [patch options]
+    rustlens patch <file> --ai \"<your idea in plain words>\" [--apply]
 
 OPTIONS:
     --json              Print a JSON report instead of text
@@ -44,6 +46,10 @@ PATCH OPTIONS:
     --in-place          Edit the original file (creates a .bak backup first)
     --dry-run           Show what would change, write nothing
     --force             Allow overwriting the output/backup file
+    --ai <idea>         Ask an OpenRouter AI model to propose the patch
+    --model <name>      OpenRouter model (default: openrouter/free)
+    --apply             Actually write the AI-proposed patch (default: preview)
+    --ai-no-strings     Do not send extracted strings to the AI model
     -h, --help          Show this help
     -V, --version       Show version
 
@@ -56,12 +62,17 @@ EXAMPLES:
     rustlens diff old.apk new.apk --json > diff.json
     rustlens patch app.exe --replace \"old.example.com\" --with \"new.example.com\"
     rustlens patch app.exe --offset 0x1234 --bytes \"90 90\" --expect \"74 05\" --dry-run
+    rustlens patch app.exe --ai \"change the server address to new.example.com\"
+    rustlens patch app.exe --ai \"rename the app title to MyApp\" --apply
 
 Diff mode exits 0 when files are identical, 1 when they differ, 2 on errors.
 Analyze and diff never modify files. Patch mode writes a copy by default,
 keeps the file size unchanged, and never executes the analyzed program.
 Patching can break code signatures and checksums. Only patch software you
 own or are authorized to modify, and keep the backup.
+AI mode needs OPENROUTER_API_KEY and curl; it sends an analysis summary
+(not the file) to OpenRouter. The AI only proposes: RustLens validates
+the proposal and previews it. Nothing is written without --apply.
 ";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -86,6 +97,10 @@ struct PatchArgs {
     encoding: Option<String>,
     pad: Option<String>,
     force: bool,
+    ai: Option<String>,
+    model: Option<String>,
+    apply: bool,
+    ai_no_strings: bool,
 }
 
 struct Cli {
@@ -194,6 +209,16 @@ fn parse_args(args: Vec<String>) -> ParseResult {
                 Ok(value) => patch.occurrence = Some(value),
                 Err(message) => return ParseResult::Exit(message, 2),
             },
+            "--ai" => match iter.next() {
+                Some(value) => patch.ai = Some(value),
+                None => return ParseResult::Exit("--ai needs your idea in quotes".into(), 2),
+            },
+            "--model" => match iter.next() {
+                Some(value) => patch.model = Some(value),
+                None => return ParseResult::Exit("--model needs a value".into(), 2),
+            },
+            "--apply" => patch.apply = true,
+            "--ai-no-strings" => patch.ai_no_strings = true,
             "--in-place" => patch.in_place = true,
             "--dry-run" => patch.dry_run = true,
             "--all" => patch.all = true,
@@ -295,8 +320,126 @@ fn default_patched_path(path: &PathBuf) -> PathBuf {
     path.with_file_name(name)
 }
 
-fn run_patch(cli: &Cli) -> Result<(String, u8), String> {
+fn run_ai_patch(cli: &Cli) -> Result<(String, u8), String> {
     let path = &cli.paths[0];
+    let args = &cli.patch;
+    let idea = args.ai.clone().unwrap_or_default();
+    if args.replace.is_some() || args.offset.is_some() {
+        return Err("Use either --ai or --replace/--offset, not both.".into());
+    }
+    let model = args
+        .model
+        .clone()
+        .unwrap_or_else(|| DEFAULT_MODEL.to_string());
+    let data = read_file(path)?;
+    let analysis = analyze(&data, cli.min_string);
+    let proposal = ask_openrouter(&model, &idea, &analysis, !args.ai_no_strings)?;
+
+    let mut header = String::new();
+    header.push_str("RustLens AI patch assistant\n===========================\n\n");
+    header.push_str(&format!("Model: {}\n", proposal.model));
+    header.push_str(&format!("Your idea: {idea}\n\n"));
+    if !proposal.explanation.is_empty() {
+        header.push_str(&format!("AI explanation: {}\n", proposal.explanation));
+    }
+    header.push_str(&format!(
+        "AI confidence: {:.0}%\n",
+        proposal.confidence * 100.0
+    ));
+    if !proposal.risks.is_empty() {
+        header.push_str("Risks:\n");
+        for risk in &proposal.risks {
+            header.push_str(&format!("  - {risk}\n"));
+        }
+    }
+    if !proposal.alternatives.is_empty() {
+        header.push_str("Alternatives:\n");
+        for alternative in &proposal.alternatives {
+            header.push_str(&format!("  - {alternative}\n"));
+        }
+    }
+
+    let ai_json = format!(
+        "{{\"model\": \"{}\", \"idea\": \"{}\", \"explanation\": \"{}\", \"confidence\": {:.3}, \"risks\": [{}], \"alternatives\": [{}], \"impossible_reason\": {}}}",
+        rustlens_re::json_escape(&proposal.model),
+        rustlens_re::json_escape(&idea),
+        rustlens_re::json_escape(&proposal.explanation),
+        proposal.confidence,
+        proposal
+            .risks
+            .iter()
+            .map(|risk| format!("\"{}\"", rustlens_re::json_escape(risk)))
+            .collect::<Vec<_>>()
+            .join(", "),
+        proposal
+            .alternatives
+            .iter()
+            .map(|alt| format!("\"{}\"", rustlens_re::json_escape(alt)))
+            .collect::<Vec<_>>()
+            .join(", "),
+        match &proposal.impossible_reason {
+            Some(reason) => format!("\"{}\"", rustlens_re::json_escape(reason)),
+            None => "null".to_string(),
+        }
+    );
+
+    let operation = match proposal.operation {
+        Some(operation) => operation,
+        None => {
+            if cli.json {
+                return Ok((format!("{{\"ai\": {ai_json}, \"patch\": null}}\n"), 0));
+            }
+            if let Some(reason) = &proposal.impossible_reason {
+                header.push_str(&format!(
+                    "\nThe AI says this cannot be done as a small patch: {reason}\n"
+                ));
+            } else {
+                header.push_str("\nThe AI did not propose a patch.\n");
+            }
+            header.push_str("Nothing was changed. Try describing the idea differently, or use --replace manually.\n");
+            return Ok((header, 0));
+        }
+    };
+
+    // Validate the AI proposal against the real file before anything else.
+    if let Err(error) = apply_patch(&data, &operation) {
+        if cli.json {
+            return Ok((
+                format!(
+                    "{{\"ai\": {ai_json}, \"patch\": null, \"validation_error\": \"{}\"}}\n",
+                    rustlens_re::json_escape(&error)
+                ),
+                2,
+            ));
+        }
+        header.push_str(&format!(
+            "\nAI proposal failed validation against the real file: {error}\n"
+        ));
+        header.push_str(
+            "Nothing was changed. Try rephrasing your idea, or use a different --model.\n",
+        );
+        return Ok((header, 2));
+    }
+
+    header.push_str("\nAI proposal validated against the real file.\n");
+    if !args.apply {
+        header.push_str(
+            "Preview only: nothing will be written. Run the same command with --apply to write the patched copy.\n",
+        );
+    }
+    execute_patch(
+        cli,
+        operation,
+        !args.apply || args.dry_run,
+        Some(header),
+        Some(ai_json),
+    )
+}
+
+fn run_patch(cli: &Cli) -> Result<(String, u8), String> {
+    if cli.patch.ai.is_some() {
+        return run_ai_patch(cli);
+    }
     let args = &cli.patch;
 
     let operation = match (&args.replace, &args.offset) {
@@ -355,6 +498,19 @@ fn run_patch(cli: &Cli) -> Result<(String, u8), String> {
         }
     };
 
+    execute_patch(cli, operation, args.dry_run, None, None)
+}
+
+fn execute_patch(
+    cli: &Cli,
+    operation: PatchOperation,
+    dry_run: bool,
+    header: Option<String>,
+    ai_json: Option<String>,
+) -> Result<(String, u8), String> {
+    let path = &cli.paths[0];
+    let args = &cli.patch;
+
     if args.in_place && args.output.is_some() {
         return Err("Use either --in-place or --output, not both.".into());
     }
@@ -384,7 +540,7 @@ fn run_patch(cli: &Cli) -> Result<(String, u8), String> {
 
     let mut written_to: Option<String> = None;
     let mut backup_to: Option<String> = None;
-    if !args.dry_run {
+    if !dry_run {
         if let Some(backup_path) = &backup {
             if backup_path.exists() && !args.force {
                 return Err(format!(
@@ -429,11 +585,15 @@ fn run_patch(cli: &Cli) -> Result<(String, u8), String> {
         };
         return Ok((
             format!(
-                "{{\n  \"file\": \"{}\",\n  \"description\": \"{}\",\n  \"offsets\": [{}],\n  \"dry_run\": {},\n  \"output\": {},\n  \"backup\": {},\n  \"size\": {},\n  \"sha256_before\": \"{}\",\n  \"sha256_after\": \"{}\",\n  \"format_before\": \"{}\",\n  \"format_after\": \"{}\"\n}}\n",
+                "{{{}\n  \"file\": \"{}\",\n  \"description\": \"{}\",\n  \"offsets\": [{}],\n  \"dry_run\": {},\n  \"output\": {},\n  \"backup\": {},\n  \"size\": {},\n  \"sha256_before\": \"{}\",\n  \"sha256_after\": \"{}\",\n  \"format_before\": \"{}\",\n  \"format_after\": \"{}\"\n}}\n",
+                ai_json
+                    .as_ref()
+                    .map(|ai| format!("\n  \"ai\": {ai},"))
+                    .unwrap_or_default(),
                 rustlens_re::json_escape(&path.display().to_string()),
                 rustlens_re::json_escape(&outcome.description),
                 offsets_json,
-                args.dry_run,
+                dry_run,
                 json_string(&written_to),
                 json_string(&backup_to),
                 outcome.data.len(),
@@ -447,6 +607,10 @@ fn run_patch(cli: &Cli) -> Result<(String, u8), String> {
     }
 
     let mut report = String::new();
+    if let Some(header) = &header {
+        report.push_str(header);
+        report.push_str("\n");
+    }
     report.push_str("RustLens patch report\n=====================\n\n");
     report.push_str(&format!("File: {}\n", path.display()));
     report.push_str(&format!("{}\n", outcome.description));
@@ -458,7 +622,7 @@ fn run_patch(cli: &Cli) -> Result<(String, u8), String> {
         "Format: {} -> {}\n",
         before.format.kind, after.format.kind
     ));
-    if args.dry_run {
+    if dry_run {
         report.push_str("\nDry run: nothing was written.\n");
     } else {
         if let Some(backup_path) = &backup_to {

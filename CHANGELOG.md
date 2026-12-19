@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.0 - 2026-12-19
+
+- AI patch assistant: `rustlens patch <file> --ai "<your idea>"` asks an
+  OpenRouter model (default `openrouter/free`, `--model` to choose) to
+  propose the exact patch from a plain-language idea, with explanation,
+  confidence, risks, and alternatives.
+- RustLens validates every AI proposal against the real file (text must
+  exist, length must fit, expected bytes must match) and previews it as
+  a dry run. Nothing is written without `--apply`.
+- Privacy: only an analysis summary is sent, never the file;
+  `--ai-no-strings` excludes extracted strings. The API key comes from
+  `OPENROUTER_API_KEY` and is never stored. The HTTPS call uses system
+  curl, keeping zero crate dependencies.
+- 40 tests, including AI proposal parsing and a canned-response CLI test.
+
 ## 0.5.0 - 2026-12-19
 
 - Patch mode: `rustlens patch <file>` makes small, verified changes.

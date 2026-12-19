@@ -175,3 +175,54 @@ fn patch_mode_writes_copy_and_preserves_original() {
     let _ = fs::remove_file(&output_path);
     let _ = fs::remove_file(&bytes_out);
 }
+
+#[test]
+fn ai_patch_previews_then_applies_validated_proposal() {
+    let path = sample_file("ai-patch.bin", b"\x00https://old.example.com/api\x00");
+    let response = sample_file(
+        "ai-response.json",
+        br#"{"model": "test/free-model", "choices": [{"message": {"content": "{\"explanation\": \"The server address string should be replaced.\", \"confidence\": 0.9, \"risks\": [\"signature may break\"], \"alternatives\": [], \"patch\": {\"type\": \"replace\", \"old\": \"old.example.com\", \"new\": \"new.example.com\", \"encoding\": \"both\", \"all\": false, \"pad\": \"none\"}, \"impossible_reason\": null}"}}]}"#,
+    );
+    let output_path = std::env::temp_dir().join(format!(
+        "rustlens-test-{}-ai-patched.bin",
+        std::process::id()
+    ));
+    let _ = fs::remove_file(&output_path);
+
+    // Preview: AI proposes, RustLens validates, nothing is written.
+    let preview = Command::new(env!("CARGO_BIN_EXE_rustlens"))
+        .arg("patch")
+        .arg(&path)
+        .args(["--ai", "change the server to new.example.com"])
+        .env("RUSTLENS_AI_RESPONSE_FILE", &response)
+        .output()
+        .expect("run rustlens patch --ai");
+    assert!(preview.status.success());
+    let stdout = String::from_utf8_lossy(&preview.stdout);
+    assert!(stdout.contains("AI patch assistant"));
+    assert!(stdout.contains("validated against the real file"));
+    assert!(stdout.contains("Preview only"));
+    assert!(!output_path.exists());
+
+    // Apply: patched copy is written and verified.
+    let applied = Command::new(env!("CARGO_BIN_EXE_rustlens"))
+        .arg("patch")
+        .arg(&path)
+        .args([
+            "--ai",
+            "change the server to new.example.com",
+            "--apply",
+            "--output",
+        ])
+        .arg(&output_path)
+        .env("RUSTLENS_AI_RESPONSE_FILE", &response)
+        .output()
+        .expect("run rustlens patch --ai --apply");
+    assert!(applied.status.success());
+    assert!(String::from_utf8_lossy(&fs::read(&output_path).unwrap()).contains("new.example.com"));
+    assert!(String::from_utf8_lossy(&fs::read(&path).unwrap()).contains("old.example.com"));
+
+    let _ = fs::remove_file(&path);
+    let _ = fs::remove_file(&response);
+    let _ = fs::remove_file(&output_path);
+}

@@ -6,6 +6,7 @@
 //! likely Rust crate names and versions, and
 //! reports SHA-256 plus Shannon entropy. It has zero external dependencies.
 
+pub mod ai;
 pub mod crates;
 pub mod diff;
 pub mod formats;

@@ -53,6 +53,11 @@ verified changes to a copy. RustLens never executes the analyzed program.
   an offset with `--expect` verification. It writes a patched copy by
   default, supports `--dry-run`, creates a `.bak` backup for `--in-place`,
   keeps the file size unchanged, and verifies the written file.
+- **AI patch assistant** — describe your idea in plain words and an
+  OpenRouter model (free models by default, `openrouter/free`) proposes
+  the exact patch, explains why it is the right change, and lists risks
+  and alternatives. RustLens validates the proposal against the real
+  file and previews it; nothing is written without `--apply`.
 - **Text or JSON reports**, plus a hex preview and format-specific
   suggested next steps.
 - **Zero external crates** — builds offline with only a stable Rust
@@ -120,6 +125,37 @@ rustlens patch app.exe --replace "Production" --with "Test" --pad spaces --in-pl
 Exit codes: `0` on success (or identical files in diff mode), `1` when
 diff mode finds differences, `2` on usage or file errors.
 
+## AI patch assistant
+
+Don't know what to change? Describe your idea and let a free OpenRouter
+model propose the patch:
+
+```powershell
+# One-time setup: free key from https://openrouter.ai/keys
+$env:OPENROUTER_API_KEY = "sk-or-..."
+
+# Preview only: AI proposes, RustLens validates, nothing is written
+rustlens patch app.exe --ai "change the server address to new.example.com"
+
+# Write the patched copy
+rustlens patch app.exe --ai "rename the app title to MyApp" --apply
+
+# Choose a specific free model, or keep strings private
+rustlens patch app.exe --ai "your idea" --model google/gemma-4-31b-it:free
+rustlens patch app.exe --ai "your idea" --ai-no-strings
+```
+
+How it works: RustLens sends an **analysis summary** (format, sections,
+libraries, imports/exports, crates, and up to 120 informative strings
+with offsets) plus your idea to OpenRouter — never the file itself.
+The model replies with one proposed patch, an explanation, confidence,
+risks, and alternatives. RustLens then checks the proposal against the
+real file: the text must exist, the length must fit, expected bytes
+must match. Invalid proposals are rejected with the reason. The API
+call uses the system `curl` (included with Windows 10+), so RustLens
+still has zero crate dependencies. Free models have rate limits and
+can be wrong — that is why validation and preview come first.
+
 ## Example output
 
 RustLens analyzing itself (trimmed; full version in `sample-report.txt`):
@@ -129,25 +165,25 @@ RustLens RE report
 ==================
 
 File:         ./target/release/rustlens
-Size:         968.5 KiB (991776 bytes)
-SHA-256:      87b7bd89caf2dd30df204c6ac672d7f908832c11db1938afa9c3d01898e954eb
-Entropy:      6.536 bits/byte (medium - typical of compiled code and mixed data)
+Size:         1.1 MiB (1123360 bytes)
+SHA-256:      c7b7571b7dc6da626d7fdf6307b06d7af08650857c26c34414028198d07deb42
+Entropy:      6.547 bits/byte (medium - typical of compiled code and mixed data)
 Format:       ELF 64-bit shared object / PIE executable
 Architecture: x86_64
-  entry point: 0x1e800
+  entry point: 0x25c70
   section headers: 33
 
 Sections
 --------
 name                         offset         size  entropy  flags
-.text                       0x1d800       711414    6.373  AX PROGBITS
-.rodata                      0x7590        42370    6.179  A PROGBITS
+.text                       0x24c70       799814    6.364  AX PROGBITS
+.rodata                      0x8e30        62250    6.705  A PROGBITS
 ...
 
 Libraries, imports, and exports
 -------------------------------
 Linked libraries (3): libgcc_s.so.1, libm.so.6, libc.so.6
-Imports: 67
+Imports: 107
   (library not recorded per symbol) (66):
     _Unwind_Backtrace
     __libc_start_main
@@ -164,8 +200,8 @@ Score: 18 (likely a Rust binary)
 
 Rust crates detected (3)
 -----------------------
-  core [rust-stdlib] (20 evidence)
-  std [rust-stdlib] (21 evidence)
+  core [rust-stdlib] (23 evidence)
+  std [rust-stdlib] (27 evidence)
   alloc [rust-stdlib] (9 evidence)
   rustlens_re [symbol] (46 evidence)
   gimli [symbol] (28 evidence)
@@ -182,6 +218,7 @@ src/
   crates.rs   Rust crate name/version extraction from paths and symbols
   diff.rs     Two-file comparison (sections, symbols, crates, strings)
   patch.rs    Safe same-size string/byte patching
+  ai.rs       OpenRouter AI patch assistant (proposal + validation)
   strings.rs  ASCII + UTF-16LE extraction, classification, demangling
   hash.rs     Dependency-free SHA-256
   report.rs   Text and JSON report rendering
@@ -216,6 +253,7 @@ RustLens is a **triage** tool, not a decompiler:
 - [x] Import/export tables and symbol listing for PE, ELF, and Mach-O
 - [x] Crate-name extraction from Cargo registry paths and symbols
 - [x] Safe patch mode (string replacement and byte patches with backup)
+- [x] AI patch assistant via OpenRouter free models (`patch --ai "idea"`)
 - [ ] YARA-style string rules (`--rules rules.txt`)
 - [x] Diff mode: compare two versions of an app (`rustlens diff old new`)
 - [ ] x86/x86_64 disassembly of the entry point region
@@ -235,9 +273,10 @@ signatures and checksums, so test the patched copy and keep the backup.
 cargo test
 ```
 
-35 tests cover SHA-256 known answers, entropy bounds, string extraction and
+40 tests cover SHA-256 known answers, entropy bounds, string extraction and
 classification, symbol demangling, ELF/PE/Mach-O parsing including synthetic
-import/export tables, crate extraction, diff mode, patch mode,
+import/export tables, crate extraction, diff mode, patch mode, AI
+proposal parsing/validation,
 truncated-file safety,
 and the CLI
 end to end.
