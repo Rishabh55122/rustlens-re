@@ -45,14 +45,14 @@
     .brand{margin:0 10px 0 0}aside button{width:auto}.local-card{display:none}
     .content{padding:22px 18px 40px}h1{font-size:29px}}
   .tab{display:none}.tab.active{display:block}
-  .drop{border:2px dashed var(--line);border-radius:var(--radius);background:var(--panel2);
+  .drop{border:2px dashed #333338;border-radius:var(--radius);background:var(--panel2);
     padding:38px 20px;text-align:center;cursor:pointer;transition:.15s}
   .drop:hover,.drop.over{border-color:var(--accent);background:#191713}
   .drop .big{font-size:19px;font-weight:700}
   .drop .small{color:var(--muted);margin-top:6px;font-size:14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:16px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
-  .card h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+  .card h3{margin:0 0 12px;font-size:17px;font-weight:700;color:var(--text)}
   .num{font-size:26px;font-weight:800}.sub{color:var(--muted);font-size:13px;word-break:break-all}
   .meter{height:10px;background:#26262a;border-radius:99px;overflow:hidden;margin-top:8px}
   .meter>div{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--bad))}
@@ -62,18 +62,22 @@
   .mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}
   .chip{display:inline-block;background:#1d1d20;border:1px solid var(--line);color:var(--accent2);
     border-radius:999px;padding:2px 9px;font-size:12px;margin:1px 2px}
-  .chip.url{color:var(--good)}.chip.sensitive-keyword{color:var(--bad)}
+  .chip.url{color:var(--good);border-color:#2c4a34}.chip.email{color:var(--accent2)}.chip.message{color:var(--accent)}.chip.sensitive-keyword{color:var(--bad)}
   input[type=text],select,textarea{width:100%;background:#0d0d0f;color:var(--text);
-    border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px}
-  label{display:block;margin:12px 0 6px;color:var(--muted);font-size:14px;font-weight:600}
-  .btn{background:var(--accent);color:#14100a;border:0;border-radius:11px;padding:12px 20px;
+    border:1px solid var(--line);border-radius:12px;padding:12px 13px;font-size:15px;outline:none}
+  input[type=text]:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;vertical-align:-3px}
+  select{appearance:none}
+  label{display:block;margin:14px 0 6px;color:var(--muted);font-size:14px;font-weight:600}
+  .btn{background:var(--accent);color:#17130c;border:0;border-radius:14px;padding:13px 24px;
     font-size:15px;font-weight:800;cursor:pointer}
-  .btn.secondary{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+  .btn:hover{filter:brightness(1.05)}
+  .btn.secondary{background:#171719;color:var(--text);border:1px solid var(--line)}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
   .msg{margin-top:14px;padding:13px 15px;border-radius:12px;display:none;white-space:pre-wrap}
-  .msg.ok{display:block;background:#0d2419;border:1px solid #1f4d37}
-  .msg.err{display:block;background:#2a1116;border:1px solid #5e2430}
+  .msg.ok{display:block;background:#12241a;border:1px solid #2c4a34}
+  .msg.err{display:block;background:#2a1712;border:1px solid #5e3424}
   .msg.info{display:block;background:#1c1a15;border:1px solid var(--line)}
   .scroll{max-height:420px;overflow:auto}
   .added{color:var(--good)}.removed{color:var(--bad)}
@@ -125,21 +129,21 @@
 
   <section id="tab-diff" class="tab">
     <div class="two">
-      <div class="drop" id="drop-old"><div class="big">Old version</div>
+      <div class="drop" id="drop-old"><div style="font-size:34px;line-height:1;margin-bottom:10px">⧉</div><div class="big">Old version</div>
         <div class="small" id="old-name">Drop or click</div>
         <input type="file" id="file-old" hidden></div>
-      <div class="drop" id="drop-new"><div class="big">New version</div>
+      <div class="drop" id="drop-new"><div style="font-size:34px;line-height:1;margin-bottom:10px">⧉</div><div class="big">New version</div>
         <div class="small" id="new-name">Drop or click</div>
         <input type="file" id="file-new" hidden></div>
     </div>
-    <div class="row"><button class="btn" id="diff-btn" disabled>Compare</button></div>
+    <div class="row"><button class="btn" id="diff-btn" disabled>⧉ Compare</button></div>
     <div class="msg" id="diff-msg"></div>
     <div id="diff-result"></div>
   </section>
 
   <section id="tab-patch" class="tab">
     <div class="card">
-      <h3>Change text inside the file</h3>
+      <h3>⚒ Change text inside the file</h3>
       <p class="sub" id="patch-file">First drop a file in the Analyze tab.</p>
       <label>Old text (must exist in the file)</label>
       <input type="text" id="patch-old" placeholder="old.example.com">
@@ -161,8 +165,8 @@
       <label style="font-weight:400"><input type="checkbox" id="patch-all" style="width:auto">
         Replace every occurrence</label>
       <div class="row">
-        <button class="btn secondary" id="patch-preview">Preview</button>
-        <button class="btn" id="patch-download" disabled>Download patched copy</button>
+        <button class="btn secondary" id="patch-preview">⌕ Preview</button>
+        <button class="btn" id="patch-download" disabled>⤓ Download patched copy</button>
       </div>
       <div class="msg" id="patch-msg"></div>
       <p class="hint">Your original file is never changed. Patching can break a digital
@@ -173,7 +177,7 @@
 
   <section id="tab-ai" class="tab">
     <div class="card">
-      <h3>Tell the AI your idea</h3>
+      <h3>✦ Tell the AI your idea</h3>
       <p class="sub" id="ai-file">First drop a file in the Analyze tab.</p>
       <label>Your idea, in plain words</label>
       <textarea id="ai-idea" rows="3"
@@ -183,8 +187,8 @@
       <label style="font-weight:400"><input type="checkbox" id="ai-no-strings" style="width:auto">
         Keep strings private (do not send extracted text)</label>
       <div class="row">
-        <button class="btn" id="ai-ask">Ask AI</button>
-        <button class="btn secondary" id="ai-apply" disabled>Apply AI patch &amp; download</button>
+        <button class="btn" id="ai-ask">✦ Ask AI</button>
+        <button class="btn secondary" id="ai-apply" disabled>⤓ Apply AI patch &amp; download</button>
       </div>
       <div class="msg" id="ai-msg"></div>
       <div id="ai-result"></div>
@@ -194,13 +198,13 @@
     </div>
   </section>
   <section id="tab-history" class="tab">
-    <div class="card"><h3>Files opened this session</h3>
+    <div class="card"><h3>◷ Files opened this session</h3>
       <div id="history-list"><p class="sub">Nothing yet — drop a file in Analyze.</p></div>
       <p class="hint">History lives only in this page. Closing the tab clears it.</p>
     </div>
   </section>
   <section id="tab-settings" class="tab">
-    <div class="card"><h3>Settings</h3>
+    <div class="card"><h3>⚙ Settings</h3>
       <label>Default AI model</label>
       <input type="text" id="settings-model" placeholder="openrouter/free">
       <p class="hint">Used by the AI Assistant tab. Free models end with <span class="mono">:free</span>;
@@ -212,11 +216,11 @@
     </div>
   </section>
   <section id="tab-about" class="tab">
-    <div class="card"><h3>About RustLens</h3>
+    <div class="card"><h3>ⓘ About RustLens</h3>
       <p>A zero-dependency Rust tool for first-pass reverse-engineering triage:
       analyse PE / ELF / Mach-O / APK and other binaries, compare versions,
       patch strings safely, and ask an AI assistant what to change.</p>
-      <p class="sub">Version 0.7.1 · MIT licence ·
+      <p class="sub">Version 0.7.2 · MIT licence ·
       <a href="https://github.com/Rishabh55122/rustlens-re" style="color:var(--accent)">github.com/Rishabh55122/rustlens-re</a></p>
       <p class="hint">Only analyse and patch software you own or are authorised to modify.</p>
     </div>
@@ -321,15 +325,15 @@ function renderAnalysis(d) {
     <div class="card"><h3>◎ Rust Score</h3><div class="num">${d.rust_score}</div>
       <div class="sub">${d.likely_rust ? "Likely built with Rust" : "No strong Rust signs"}</div></div>
   </div>
-  <div class="card" style="margin-top:14px"><h3>SHA-256 fingerprint</h3>
+  <div class="card" style="margin-top:14px"><h3># SHA-256 fingerprint</h3>
     <div class="mono">${esc(d.sha256)}</div></div>`;
   if (d.details.length) {
-    html += `<div class="card" style="margin-top:14px"><h3>Details</h3><table>` +
+    html += `<div class="card" style="margin-top:14px"><h3>☰ Details</h3><table>` +
       d.details.map(x => `<tr><td>${esc(x.key)}</td><td class="mono">${esc(x.value)}</td></tr>`).join("") +
       `</table></div>`;
   }
   if (d.sections.length) {
-    html += `<div class="card" style="margin-top:14px"><h3>Sections (${d.sections.length})</h3>
+    html += `<div class="card" style="margin-top:14px"><h3>▦ Sections (${d.sections.length})</h3>
       <div class="scroll"><table><tr><th>Name</th><th>Offset</th><th>Size</th><th>Entropy</th><th>Flags</th></tr>` +
       d.sections.map(s => `<tr><td class="mono">${esc(s.name)}</td><td class="mono">0x${s.offset.toString(16)}</td>
         <td>${s.size.toLocaleString()}</td><td>${s.entropy.toFixed(2)}</td><td>${esc(s.flags)}</td></tr>`).join("") +
@@ -337,18 +341,18 @@ function renderAnalysis(d) {
   }
   if (d.libraries.length || d.imports_total || d.exports_total) {
     html += `<div class="two" style="margin-top:14px">
-      <div class="card"><h3>Libraries (${d.libraries.length})</h3>` +
+      <div class="card"><h3>⬡ Libraries (${d.libraries.length})</h3>` +
       (d.libraries.map(l => `<span class="chip">${esc(l)}</span>`).join("") || '<span class="sub">None found</span>') +
-      `<h3 style="margin-top:16px">Imports (${d.imports_total})</h3><div class="scroll"><table>` +
+      `<h3 style="margin-top:16px">⤵ Imports (${d.imports_total})</h3><div class="scroll"><table>` +
       d.imports.map(i => `<tr><td class="mono">${esc(i.library ? i.library + "!" : "")}${esc(i.name)}${i.delay_load ? " (delay)" : ""}</td></tr>`).join("") +
       `</table></div></div>
-      <div class="card"><h3>Exports (${d.exports_total})</h3><div class="scroll"><table>` +
+      <div class="card"><h3>⤴ Exports (${d.exports_total})</h3><div class="scroll"><table>` +
       (d.exports.map(e => `<tr><td class="mono">${esc(e.name)}${e.forwarder ? " → " + esc(e.forwarder) : ""}</td></tr>`).join("") ||
         '<tr><td class="sub">None found</td></tr>') +
       `</table></div></div></div>`;
   }
   if (d.crates.length) {
-    html += `<div class="card" style="margin-top:14px"><h3>Rust crates (${d.crates.length})</h3>` +
+    html += `<div class="card" style="margin-top:14px"><h3>◎ Rust crates (${d.crates.length})</h3>` +
       d.crates.map(c => `<span class="chip">${esc(c.name)}${c.versions.length ? " " + esc(c.versions.join(", ")) : ""}</span>`).join("") +
       `</div>`;
   }
@@ -401,11 +405,11 @@ $("diff-btn").onclick = async () => {
         `</table></div></div>`;
     };
     $("diff-result").innerHTML = `<div class="grid">
-      <div class="card"><h3>Similarity</h3><div class="num">${(d.similarity * 100).toFixed(1)}%</div>
+      <div class="card"><h3>◎ Similarity</h3><div class="num">${(d.similarity * 100).toFixed(1)}%</div>
         <div class="sub">${d.identical ? "Files are identical" : esc(d.old_name) + " → " + esc(d.new_name)}</div></div>
-      <div class="card"><h3>Size</h3><div class="num" style="font-size:19px">${d.old_size.toLocaleString()} → ${d.new_size.toLocaleString()}</div>
+      <div class="card"><h3>▤ Size</h3><div class="num" style="font-size:19px">${d.old_size.toLocaleString()} → ${d.new_size.toLocaleString()}</div>
         <div class="sub">bytes</div></div>
-      <div class="card"><h3>Strings</h3><div class="num" style="font-size:19px">
+      <div class="card"><h3>&lt;/&gt; Strings</h3><div class="num" style="font-size:19px">
         <span class="added">+${d.strings_added_total}</span> <span class="removed">−${d.strings_removed_total}</span></div>
         <div class="sub">${d.common_strings} common</div></div>
     </div>` +
@@ -474,7 +478,7 @@ $("ai-ask").onclick = async () => {
     const d = await api("/api/ai?" + p.toString(), { method: "POST" });
     $("ai-msg").className = "msg";
     let html = `<div class="card" style="margin-top:14px">
-      <h3>AI answer · ${esc(d.model)} · confidence ${Math.round(d.confidence * 100)}%</h3>
+      <h3>✦ AI answer · ${esc(d.model)} · confidence ${Math.round(d.confidence * 100)}%</h3>
       <p>${esc(d.explanation)}</p>`;
     if (d.risks.length) html += "<p><b>Risks:</b></p><ul>" +
       d.risks.map(r => `<li>${esc(r)}</li>`).join("") + "</ul>";

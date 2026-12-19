@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.2 - 2026-12-19
+
+- Applied the dashboard design consistently to every UI page
+  (Analyze, Compare, Patch, AI Assistant, History, Settings, About):
+  icon card titles, cream primary buttons, matching inputs/selects
+  with focus states, warm message/chip colours, and icon drop zones.
+
 ## 0.7.1 - 2026-12-19
 
 - Web UI redesign to a warm black-and-cream dashboard: left sidebar
