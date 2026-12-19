@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.4 - 2026-12-19
+
+- Fix AI assistant on Windows: curl config values are now escaped and
+  the temporary body path uses forward slashes, so paths like
+  `C:\Users\...\Temp\...` no longer break curl's config parser
+  ("config file option 'data-binary' error"). Regression test added;
+  44 tests total.
+
 ## 0.7.3 - 2026-12-19
 
 - Add API key in the UI: Settings page now has an OpenRouter API key

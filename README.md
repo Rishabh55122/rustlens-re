@@ -306,7 +306,7 @@ signatures and checksums, so test the patched copy and keep the backup.
 cargo test
 ```
 
-43 tests cover SHA-256 known answers, entropy bounds, string extraction and
+44 tests cover SHA-256 known answers, entropy bounds, string extraction and
 classification, symbol demangling, ELF/PE/Mach-O parsing including synthetic
 import/export tables, crate extraction, diff mode, patch mode, AI
 proposal parsing/validation,

@@ -589,18 +589,7 @@ pub fn ask_openrouter_with_key(
     fs::write(&body_path, &body)
         .map_err(|error| format!("Cannot write temporary request file: {error}"))?;
     // Key goes in the curl config file, not the process argument list.
-    let config = format!(
-        "url = \"https://openrouter.ai/api/v1/chat/completions\"\n\
-         request = \"POST\"\n\
-         header = \"Authorization: Bearer {}\"\n\
-         header = \"Content-Type: application/json\"\n\
-         header = \"HTTP-Referer: https://github.com/Rishabh55122/rustlens-re\"\n\
-         header = \"X-Title: RustLens\"\n\
-         data-binary = \"@{}\"\n\
-         silent\nshow-error\nmax-time = 120\n",
-        api_key.trim(),
-        body_path.display()
-    );
+    let config = build_curl_config(api_key.trim(), &body_path);
     if let Err(error) = fs::write(&config_path, &config) {
         cleanup(&body_path, &config_path);
         return Err(format!("Cannot write temporary curl config: {error}"));
@@ -628,6 +617,30 @@ pub fn ask_openrouter_with_key(
         ));
     }
     proposal_from_response(&response, model)
+}
+
+/// Escape a value for a quoted curl config entry. curl treats backslash
+/// as an escape character inside quotes, so Windows paths like
+/// `C:\Users\...` must be escaped or curl mangles them.
+fn curl_config_escape(value: &str) -> String {
+    value.replace('\\', "\\\\").replace('"', "\\\"")
+}
+
+fn build_curl_config(api_key: &str, body_path: &std::path::Path) -> String {
+    // Forward slashes work in Windows paths too and avoid escape issues.
+    let body = body_path.display().to_string().replace('\\', "/");
+    format!(
+        "url = \"https://openrouter.ai/api/v1/chat/completions\"\n\
+         request = \"POST\"\n\
+         header = \"Authorization: Bearer {}\"\n\
+         header = \"Content-Type: application/json\"\n\
+         header = \"HTTP-Referer: https://github.com/Rishabh55122/rustlens-re\"\n\
+         header = \"X-Title: RustLens\"\n\
+         data-binary = \"@{}\"\n\
+         silent\nshow-error\nmax-time = 120\n",
+        curl_config_escape(api_key),
+        curl_config_escape(&body)
+    )
 }
 
 fn proposal_from_response(response: &str, model: &str) -> Result<AiProposal, String> {
@@ -738,5 +751,17 @@ mod tests {
         )
         .unwrap_err();
         assert!(error.contains("Rate limit"));
+    }
+
+    #[test]
+    fn curl_config_escapes_windows_paths() {
+        let config = build_curl_config(
+            "sk-or-test",
+            std::path::Path::new(r"C:\Users\Asus\AppData\Local\Temp\rustlens-ai-body.json"),
+        );
+        assert!(config
+            .contains("data-binary = \"@C:/Users/Asus/AppData/Local/Temp/rustlens-ai-body.json\""));
+        assert!(!config.contains(r"C:\Users"));
+        assert!(config.contains("Authorization: Bearer sk-or-test"));
     }
 }
