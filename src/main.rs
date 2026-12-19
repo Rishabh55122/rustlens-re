@@ -22,6 +22,7 @@ OPTIONS:
     --min-string <n>    Minimum string length to extract (default: 4)
     --max-strings <n>   Maximum strings to show (default: 80)
     --max-symbols <n>   Maximum imports/exports to show (default: 100)
+    --max-crates <n>    Maximum Rust crates to show (default: 50)
     --all-strings       Show strings in file order, not most-informative first
     --hex <n>           Bytes of hex preview to show (default: 256, 0 hides it)
     -h, --help          Show this help
@@ -96,6 +97,10 @@ fn parse_args(args: Vec<String>) -> ParseResult {
                 Ok(value) => report.max_symbols = value,
                 Err(message) => return ParseResult::Exit(message, 2),
             },
+            "--max-crates" => match parse_usize("--max-crates", iter.next(), 0, 100_000) {
+                Ok(value) => report.max_crates = value,
+                Err(message) => return ParseResult::Exit(message, 2),
+            },
             "--hex" => match parse_usize("--hex", iter.next(), 0, 65_536) {
                 Ok(value) => report.hex_bytes = value,
                 Err(message) => return ParseResult::Exit(message, 2),
@@ -119,6 +124,13 @@ fn parse_args(args: Vec<String>) -> ParseResult {
                 let value = arg["--max-symbols=".len()..].to_string();
                 match parse_usize("--max-symbols", Some(value), 0, 100_000) {
                     Ok(parsed) => report.max_symbols = parsed,
+                    Err(message) => return ParseResult::Exit(message, 2),
+                }
+            }
+            _ if arg.starts_with("--max-crates=") => {
+                let value = arg["--max-crates=".len()..].to_string();
+                match parse_usize("--max-crates", Some(value), 0, 100_000) {
+                    Ok(parsed) => report.max_crates = parsed,
                     Err(message) => return ParseResult::Exit(message, 2),
                 }
             }

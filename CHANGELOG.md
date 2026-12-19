@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 - 2026-12-19
+
+- Rust crate-name extraction with versions and evidence sources:
+  Cargo registry/cache paths (exact versions), Cargo git checkouts,
+  workspace `crates/<name>/src` paths, standard-library paths, and
+  demangled legacy symbols from strings and import/export tables.
+- Registry and symbol spellings are merged (`serde-json`/`serde_json`);
+  multiple versions of one crate are listed together.
+- Text and JSON reports gain a crates section; new `--max-crates`
+  option (default 50).
+- 25 tests, including crate extraction and false-positive guards.
+
 ## 0.2.0 - 2026-12-19
 
 - Import/export parsing for all three executable formats:

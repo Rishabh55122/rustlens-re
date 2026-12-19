@@ -2,9 +2,11 @@
 //!
 //! The library identifies common executable/container formats, parses ELF,
 //! PE, and Mach-O headers, sections, imports, and exports, extracts ASCII/UTF-16LE strings,
-//! classifies useful hints (URLs, endpoints, paths, Rust evidence), and
+//! classifies useful hints (URLs, endpoints, paths, Rust evidence), extracts
+//! likely Rust crate names and versions, and
 //! reports SHA-256 plus Shannon entropy. It has zero external dependencies.
 
+pub mod crates;
 pub mod formats;
 pub mod hash;
 pub mod report;
@@ -33,6 +35,7 @@ pub struct Analysis {
     pub total_string_runs: usize,
     pub strings_truncated: bool,
     pub indicators: Indicators,
+    pub crates: Vec<crates::CrateInfo>,
 }
 
 /// Shannon entropy in bits per byte, from 0.0 (one repeated byte) to
@@ -169,6 +172,7 @@ pub fn analyze(data: &[u8], min_string_len: usize) -> Analysis {
         strings::extract_strings(data, min_string_len, MAX_UNIQUE_STRINGS);
     let format = formats::detect_format(data, &strings);
     let indicators = rust_indicators(&format, &strings);
+    let crates = crates::extract_crates(&strings, &format);
     Analysis {
         size: data.len(),
         sha256: hash::sha256_hex(data),
@@ -178,6 +182,7 @@ pub fn analyze(data: &[u8], min_string_len: usize) -> Analysis {
         total_string_runs,
         strings_truncated,
         indicators,
+        crates,
     }
 }
 

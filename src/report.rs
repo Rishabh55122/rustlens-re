@@ -11,6 +11,7 @@ pub struct ReportOptions {
     pub all_strings: bool,
     pub hex_bytes: usize,
     pub max_symbols: usize,
+    pub max_crates: usize,
 }
 
 impl Default for ReportOptions {
@@ -20,6 +21,7 @@ impl Default for ReportOptions {
             all_strings: false,
             hex_bytes: 256,
             max_symbols: 100,
+            max_crates: 50,
         }
     }
 }
@@ -345,6 +347,33 @@ pub fn render_text(
         out.push_str(&format!("  - {}\n", truncate(evidence, 220)));
     }
 
+    if !analysis.crates.is_empty() {
+        out.push_str(&format!(
+            "\nRust crates detected ({})\n-----------------------\n",
+            analysis.crates.len()
+        ));
+        for krate in analysis.crates.iter().take(options.max_crates) {
+            let versions = if krate.versions.is_empty() {
+                String::new()
+            } else {
+                format!(" {}", krate.versions.join(", "))
+            };
+            out.push_str(&format!(
+                "  {}{} [{}] ({} evidence)\n",
+                krate.name,
+                versions,
+                krate.sources.join(", "),
+                krate.evidence_count
+            ));
+        }
+        if analysis.crates.len() > options.max_crates {
+            out.push_str(&format!(
+                "  ... ({} more crates; raise --max-crates to see more)\n",
+                analysis.crates.len() - options.max_crates
+            ));
+        }
+    }
+
     let mut category_counts: BTreeMap<&str, usize> = BTreeMap::new();
     for found in &analysis.strings {
         for category in &found.categories {
@@ -559,6 +588,37 @@ pub fn render_json(
             .map(|e| format!("\"{}\"", json_escape(e)))
             .collect::<Vec<_>>()
             .join(", ")
+    ));
+
+    let shown_crates: Vec<String> = analysis
+        .crates
+        .iter()
+        .take(options.max_crates)
+        .map(|krate| {
+            format!(
+                "{{\"name\": \"{}\", \"versions\": [{}], \"sources\": [{}], \"evidence_count\": {}}}",
+                json_escape(&krate.name),
+                krate
+                    .versions
+                    .iter()
+                    .map(|v| format!("\"{}\"", json_escape(v)))
+                    .collect::<Vec<_>>()
+                    .join(", "),
+                krate
+                    .sources
+                    .iter()
+                    .map(|source| format!("\"{source}\""))
+                    .collect::<Vec<_>>()
+                    .join(", "),
+                krate.evidence_count
+            )
+        })
+        .collect();
+    out.push_str(&format!(
+        "  \"crates\": {{\"total\": {}, \"shown\": {}, \"items\": [{}]}},\n",
+        analysis.crates.len(),
+        shown_crates.len(),
+        shown_crates.join(", ")
     ));
 
     let selected = select_strings(analysis, options);

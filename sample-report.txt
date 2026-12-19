@@ -2,13 +2,13 @@ RustLens RE report
 ==================
 
 File:         ./target/release/rustlens
-Size:         650.4 KiB (666040 bytes)
-SHA-256:      212061368fe85e226bae5d2bc659e799db088edfcd03425d944068c020b674ce
-Entropy:      6.373 bits/byte (medium - typical of compiled code and mixed data)
+Size:         693.7 KiB (710320 bytes)
+SHA-256:      79b143b8b4a2370e2dbf16e8c4264c184295f61dcf5b97867fd3de77b01b98d0
+Entropy:      6.361 bits/byte (medium - typical of compiled code and mixed data)
 Format:       ELF 64-bit shared object / PIE executable
 Architecture: x86_64
   endianness: little
-  entry point: 0x9f10
+  entry point: 0xbc30
   program headers: 14
   section headers: 33
   header size: 64
@@ -19,36 +19,36 @@ name                         offset         size  entropy  flags
 (null)                          0x0            0    0.000  - NULL
 .interp                       0x350           28    3.941  A PROGBITS
 .note.gnu.property            0x370           32    2.055  A NOTE
-.note.gnu.build-id            0x390           36    4.057  A NOTE
+.note.gnu.build-id            0x390           36    4.004  A NOTE
 .note.ABI-tag                 0x3b4           32    1.561  A NOTE
 .gnu.hash                     0x3d8           36    1.720  A OTHER
 .dynsym                       0x400         1608    0.998  A DYNSYM
 .dynstr                       0xa48         1023    4.895  A STRTAB
 .gnu.version                  0xe48          134    2.223  A OTHER
 .gnu.version_r                0xed0          272    3.297  A OTHER
-.rela.dyn                     0xfe0        19920    2.413  A RELA
-.rela.plt                    0x5db0           24    1.222  A RELA
-.init                        0x6000           27    4.208  AX PROGBITS
-.plt                         0x6020           32    3.343  AX PROGBITS
-.plt.got                     0x6040            8    3.000  AX PROGBITS
-.text                        0x6050       449963    6.341  AX PROGBITS
-.fini                       0x73dfc           13    3.239  AX PROGBITS
-.rodata                     0x74000        36056    6.269  A PROGBITS
-.eh_frame_hdr               0x7ccd8         4332    5.620  A PROGBITS
-.eh_frame                   0x7ddc8        29340    5.411  A PROGBITS
-.gcc_except_table           0x85064         9448    6.246  A PROGBITS
-.tbss                       0x88530           73    0.000  WA NOBITS
-.init_array                 0x88530           16    1.311  WA OTHER
-.fini_array                 0x88540            8    1.061  WA OTHER
-.data.rel.ro                0x88548        13952    2.562  WA PROGBITS
-.dynamic                    0x8bbc8          528    1.584  WA DYNAMIC
-.got                        0x8bdd8          552    0.096  WA PROGBITS
-.data                       0x8c000           64    1.564  WA PROGBITS
-.bss                        0x8c040          272    0.000  WA NOBITS
-.comment                    0x8c040          119    4.815  - PROGBITS
-.symtab                     0x8c0b8        23640    3.012  - SYMTAB
-.strtab                     0x91d10        66351    5.324  - STRTAB
-.shstrtab                   0xa203f          310    4.288  - STRTAB
+.rela.dyn                     0xfe0        20520    2.423  A RELA
+.rela.plt                    0x6008           24    1.222  A RELA
+.init                        0x7000           27    4.208  AX PROGBITS
+.plt                         0x7020           32    3.343  AX PROGBITS
+.plt.got                     0x7040            8    3.000  AX PROGBITS
+.text                        0x7050       483195    6.346  AX PROGBITS
+.fini                       0x7cfcc           13    3.239  AX PROGBITS
+.rodata                     0x7d000        36776    6.275  A PROGBITS
+.eh_frame_hdr               0x85fa8         4540    5.596  A PROGBITS
+.eh_frame                   0x87168        31332    5.415  A PROGBITS
+.gcc_except_table           0x8ebcc        10280    6.253  A PROGBITS
+.tbss                       0x92370           73    0.000  WA NOBITS
+.init_array                 0x92370           16    1.622  WA OTHER
+.fini_array                 0x92380            8    1.061  WA OTHER
+.data.rel.ro                0x92388        14400    2.535  WA PROGBITS
+.dynamic                    0x95bc8          528    1.580  WA DYNAMIC
+.got                        0x95dd8          552    0.096  WA PROGBITS
+.data                       0x96000           64    1.490  WA PROGBITS
+.bss                        0x96040          272    0.000  WA NOBITS
+.comment                    0x96040          119    4.815  - PROGBITS
+.symtab                     0x960b8        24480    3.029  - SYMTAB
+.strtab                     0x9c058        68830    5.322  - STRTAB
+.shstrtab                   0xacd36          310    4.288  - STRTAB
 
 Libraries, imports, and exports
 -------------------------------
@@ -91,53 +91,69 @@ Score: 18 (likely a Rust binary)
   - Cargo registry source path: ...tlicense$u<>(*&@,$C$..src/lib.rsRust panic message.cargo/registryCargo registry source pathcargo/registry/srcRust core library source pathRust st...
   - Rust core library source path: library/core/src/num/flt2dec/strategy/grisu.rs
   - Rust std library source path: library/std/src/../../backtrace/src/symbolize/mod.rs
-  - rustc reference: _ZN14rustc_demangle12try_demangle17h936e7c424574d752E
+  - rustc reference: rustc_stH
   - Rust source file path: library/core/src/num/flt2dec/strategy/grisu.rs
   - Rust-style module path: called `Option::unwrap()` on a `None` value
   - Demangled Rust symbols: std::sys_common::backtrace::__rust_begin_short_backtrace, std::rt::lang_start, _<&str as alloc::ffi::c_str::CString::new::SpecNewImpl>::spec_new_impl, alloc::sync::Arc<T,A>::drop_slow, core::resul...
 
+Rust crates detected (13)
+-----------------------
+  core [rust-stdlib, symbol] (114 evidence)
+  std [rust-stdlib, symbol] (108 evidence)
+  alloc [rust-stdlib, symbol] (67 evidence)
+  rustlens_re [symbol] (32 evidence)
+  gimli [symbol] (28 evidence)
+  rustc_demangle [symbol] (28 evidence)
+  addr2line [symbol] (11 evidence)
+  hashbrown [symbol] (5 evidence)
+  miniz_oxide [symbol] (5 evidence)
+  memchr [symbol] (3 evidence)
+  rustlens [symbol] (2 evidence)
+  object [symbol] (1 evidence)
+  panic_unwind [symbol] (1 evidence)
+
 Strings
 -------
-2493 unique strings (4621 total runs)
-Categories: message=81, path-or-library=2, rust-hint=507, sensitive-keyword=3, url=1
+2670 unique strings (5178 total runs)
+Categories: message=82, path-or-library=2, rust-hint=534, sensitive-keyword=3, url=1
 Showing 25 string(s), most informative first:
-  0x00074d18 ascii     [url, sensitive-keyword] Showing utf-16lehttps://password.zdebug_
-  0x00074380 ascii     [rust-hint, message]   "libraries": [, "total_runs": , "delay_load": library/core/srcStripPrefixError             at PermissionDeniedAddrNotAvailableentity not foundconnection resethost unreachableno storage spaceinvalid filename.debug_types...
-  0x00077fc0 ascii     [rust-hint, message] attempt to divide by zerosource slice length () does not match destination slice length (assertion failed: edelta >= 0library/core/src/escape.rs
-  0x00078178 ascii     [rust-hint, message] library/core/src/num/flt2dec/strategy/dragon.rsassertion failed: d.mant > 0library/core/src/unicode/unicode_data.rs
-  0x0007b312 ascii     [rust-hint, message] scannot access a Thread Local Storage value during or after destructionlibrary/std/src/thread/local.rsfatal runtime error: assertion failed: thread_info.stack_guard.get().is_none() && thread_info.thread.get().is_none()
-  0x0007b72e ascii     [rust-hint, message] internal error: entered unreachable codelibrary/std/src/io/stdio.rsfailed printing to stdoutstderrformatter errorlibrary/std/src/panic.rslock count overflow in reentrant mutexlibrary/std/src/sync/remutex.rsstack backtrac...
-  0x0007c58e ascii     [rust-hint, message] fatal runtime error: assertion failed: signal(libc::SIGPIPE, handler) != libc::SIG_ERR
-  0x0007c6cc ascii     [rust-hint, message] /build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/library/core/src/slice/iter.rslibrary/std/src/path.rsfile name contained an unexpected NUL bytefatal runtime error: Rust panics must be rethrown
-  0x0007cb8d ascii     [rust-hint, message] library/std/src/sys/unix/thread.rsOnce instance has previously been poisonedinternal error: entered unreachable code: state is never set to invalid valueslibrary/std/src/../../backtrace/src/symbolize/gimli.rs
-  0x00092907 ascii     [rust-hint, message] _ZN60_$LT$std..io..error..Error$u20$as$u20$core..fmt..Display$GT$3fmt17h083cd7fe8c151b95E
-  0x00092f85 ascii     [rust-hint, message] _ZN53_$LT$core..fmt..Error$u20$as$u20$core..fmt..Debug$GT$3fmt17h35863b36f94cb541E
-  0x000954de ascii     [rust-hint, message] _ZN63_$LT$core..cell..BorrowMutError$u20$as$u20$core..fmt..Debug$GT$3fmt17h0c2ff573fd168d54E
-  0x00096404 ascii     [rust-hint, message] _ZN4core3ptr79drop_in_place$LT$alloc..boxed..Box$LT$panic_unwind..real_imp..Exception$GT$$GT$17h20d9d7ada293f814E
-  0x00097020 ascii     [rust-hint, message] _ZN4core3ptr52drop_in_place$LT$core..num..error..ParseIntError$GT$17h4d6240377dba95b0E
-  0x00097077 ascii     [rust-hint, message] _ZN68_$LT$core..num..error..ParseIntError$u20$as$u20$core..fmt..Debug$GT$3fmt17h4b3a2caf7db8bbc0E
-  0x00099c5a ascii     [rust-hint, message] _ZN64_$LT$std..path..StripPrefixError$u20$as$u20$core..fmt..Debug$GT$3fmt17hd7b478dee6b7eb2dE
-  0x0009bb2f ascii     [rust-hint, message] _ZN68_$LT$std..thread..local..AccessError$u20$as$u20$core..fmt..Debug$GT$3fmt17h55af999d5dccaf1fE
-  0x0009bcb0 ascii     [rust-hint, message] _ZN62_$LT$std..io..error..ErrorKind$u20$as$u20$core..fmt..Debug$GT$3fmt17hbe9011ecd96793edE
-  0x0009d0c4 ascii     [rust-hint, message] _ZN4core3ptr205drop_in_place$LT$$LT$alloc..boxed..Box$LT$dyn$u20$core..error..Error$u2b$core..marker..Send$u2b$core..marker..Sync$GT$$u20$as$u20$core..convert..From$LT$alloc..string..String$GT$$GT$..from..StringError$GT$...
-  0x0009d2ad ascii     [rust-hint, message] _ZN58_$LT$std..io..error..Error$u20$as$u20$core..fmt..Debug$GT$3fmt17hebacabf5f1cc8c68E
-  0x0009e7e6 ascii     [rust-hint, message] _ZN4core3ptr119drop_in_place$LT$addr2line..lazy..LazyCell$LT$core..result..Result$LT$addr2line..Lines$C$gimli..read..Error$GT$$GT$$GT$17h2439471bcee2435eE
-  0x0009c19c ascii     [rust-hint, message] _ZN4core3ptr217drop_in_place$LT$addr2line..lazy..LazyCell$LT$core..result..Result$LT$addr2line..function..Functions$LT$gimli..read..endian_slice..EndianSlice$LT$gimli..endianity..LittleEndian$GT$$GT$$C$gimli..read..Error...
-  0x00092f26 ascii     [rust-hint, message] _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h23e9feb41fd13e8dE
-  0x0007bfcc ascii     [rust-hint, message] /build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/library/alloc/src/vec/mod.rslibrary/std/src/thread/mod.rsfailed to generate unique thread ID: bitspace exhaustedlibrary/std/src/sys/unix/thread_local_key.rsfatal runtime erro...
-  0x0007c0d9 ascii     [rust-hint, message] /build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/library/alloc/src/collections/btree/navigate.rscalled `Result::unwrap()` on an `Err` valueOkErrfatal runtime error: unwrap failed: CString::new("main") = library/std/src/rt.r...
+  0x0007de40 ascii     [url, sensitive-keyword] Showing utf-16lehttps://password.zdebug_
+  0x0007d3d0 ascii     [rust-hint, message]   "libraries": [, "total_runs": , "delay_load": ", "versions": [library/core/srcStripPrefixError             at PermissionDeniedAddrNotAvailableentity not foundconnection resethost unreachableno storage spaceinvalid file...
+  0x00081140 ascii     [rust-hint, message] attempt to divide by zerosource slice length () does not match destination slice length (assertion failed: edelta >= 0library/core/src/escape.rs
+  0x000812f8 ascii     [rust-hint, message] library/core/src/num/flt2dec/strategy/dragon.rsassertion failed: d.mant > 0library/core/src/unicode/unicode_data.rs
+  0x000845ef ascii     [rust-hint, message] scannot access a Thread Local Storage value during or after destructionlibrary/std/src/thread/local.rsfatal runtime error: assertion failed: thread_info.stack_guard.get().is_none() && thread_info.thread.get().is_none()
+  0x00084a0b ascii     [rust-hint, message] internal error: entered unreachable codelibrary/std/src/io/stdio.rsfailed printing to stdoutstderrformatter errorlibrary/std/src/panic.rslock count overflow in reentrant mutexlibrary/std/src/sync/remutex.rsstack backtrac...
+  0x0008585e ascii     [rust-hint, message] fatal runtime error: assertion failed: signal(libc::SIGPIPE, handler) != libc::SIG_ERR
+  0x0008599c ascii     [rust-hint, message] /build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/library/core/src/slice/iter.rslibrary/std/src/path.rsfile name contained an unexpected NUL bytefatal runtime error: Rust panics must be rethrown
+  0x00085e5d ascii     [rust-hint, message] library/std/src/sys/unix/thread.rsOnce instance has previously been poisonedinternal error: entered unreachable code: state is never set to invalid valueslibrary/std/src/../../backtrace/src/symbolize/gimli.rs
+  0x0009cc4f ascii     [rust-hint, message] _ZN60_$LT$std..io..error..Error$u20$as$u20$core..fmt..Display$GT$3fmt17h083cd7fe8c151b95E
+  0x0009d2fe ascii     [rust-hint, message] _ZN53_$LT$core..fmt..Error$u20$as$u20$core..fmt..Debug$GT$3fmt17h35863b36f94cb541E
+  0x0009f8e0 ascii     [rust-hint, message] _ZN63_$LT$core..cell..BorrowMutError$u20$as$u20$core..fmt..Debug$GT$3fmt17h0c2ff573fd168d54E
+  0x000a0806 ascii     [rust-hint, message] _ZN4core3ptr79drop_in_place$LT$alloc..boxed..Box$LT$panic_unwind..real_imp..Exception$GT$$GT$17h20d9d7ada293f814E
+  0x000a13cb ascii     [rust-hint, message] _ZN4core3ptr52drop_in_place$LT$core..num..error..ParseIntError$GT$17h4d6240377dba95b0E
+  0x000a1422 ascii     [rust-hint, message] _ZN68_$LT$core..num..error..ParseIntError$u20$as$u20$core..fmt..Debug$GT$3fmt17h4b3a2caf7db8bbc0E
+  0x000a4951 ascii     [rust-hint, message] _ZN64_$LT$std..path..StripPrefixError$u20$as$u20$core..fmt..Debug$GT$3fmt17hd7b478dee6b7eb2dE
+  0x000a6826 ascii     [rust-hint, message] _ZN68_$LT$std..thread..local..AccessError$u20$as$u20$core..fmt..Debug$GT$3fmt17h55af999d5dccaf1fE
+  0x000a69a7 ascii     [rust-hint, message] _ZN62_$LT$std..io..error..ErrorKind$u20$as$u20$core..fmt..Debug$GT$3fmt17hbe9011ecd96793edE
+  0x000a7dbb ascii     [rust-hint, message] _ZN4core3ptr205drop_in_place$LT$$LT$alloc..boxed..Box$LT$dyn$u20$core..error..Error$u2b$core..marker..Send$u2b$core..marker..Sync$GT$$u20$as$u20$core..convert..From$LT$alloc..string..String$GT$$GT$..from..StringError$GT$...
+  0x000a7fa4 ascii     [rust-hint, message] _ZN58_$LT$std..io..error..Error$u20$as$u20$core..fmt..Debug$GT$3fmt17hebacabf5f1cc8c68E
+  0x000a94dd ascii     [rust-hint, message] _ZN4core3ptr119drop_in_place$LT$addr2line..lazy..LazyCell$LT$core..result..Result$LT$addr2line..Lines$C$gimli..read..Error$GT$$GT$$GT$17h2439471bcee2435eE
+  0x000a6e93 ascii     [rust-hint, message] _ZN4core3ptr217drop_in_place$LT$addr2line..lazy..LazyCell$LT$core..result..Result$LT$addr2line..function..Functions$LT$gimli..read..endian_slice..EndianSlice$LT$gimli..endianity..LittleEndian$GT$$GT$$C$gimli..read..Error...
+  0x0009d29f ascii     [rust-hint, message] _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h9736f1d9812aa543E
+  0x0008529c ascii     [rust-hint, message] /build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/library/alloc/src/vec/mod.rslibrary/std/src/thread/mod.rsfailed to generate unique thread ID: bitspace exhaustedlibrary/std/src/sys/unix/thread_local_key.rsfatal runtime erro...
+  0x000853a9 ascii     [rust-hint, message] /build/rustc-Sfhptz/rustc-1.75.0+dfsg0ubuntu1/library/alloc/src/collections/btree/navigate.rscalled `Result::unwrap()` on an `Err` valueOkErrfatal runtime error: unwrap failed: CString::new("main") = library/std/src/rt.r...
 
 Hex preview
 -----------
   00000000  7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00  |.ELF............|
-  00000010  03 00 3e 00 01 00 00 00 10 9f 00 00 00 00 00 00  |..>.............|
-  00000020  40 00 00 00 00 00 00 00 78 21 0a 00 00 00 00 00  |@.......x!......|
+  00000010  03 00 3e 00 01 00 00 00 30 bc 00 00 00 00 00 00  |..>.....0.......|
+  00000020  40 00 00 00 00 00 00 00 70 ce 0a 00 00 00 00 00  |@.......p.......|
   00000030  00 00 00 00 40 00 38 00 0e 00 40 00 21 00 20 00  |....@.8...@.!. .|
   00000040  06 00 00 00 04 00 00 00 40 00 00 00 00 00 00 00  |........@.......|
   00000050  40 00 00 00 00 00 00 00 40 00 00 00 00 00 00 00  |@.......@.......|
   00000060  10 03 00 00 00 00 00 00 10 03 00 00 00 00 00 00  |................|
   00000070  08 00 00 00 00 00 00 00 03 00 00 00 04 00 00 00  |................|
-  ... (665912 more bytes; raise --hex to see more)
+  ... (710192 more bytes; raise --hex to see more)
 
 Suggested next steps
 --------------------

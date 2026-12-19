@@ -10,7 +10,8 @@ answers the first questions you ask before opening a disassembler:
 - What sections does it have, and which look packed or encrypted?
 - Which libraries does it link, what does it import, and what does it export?
 - What strings, URLs, API endpoints, paths, and messages are inside?
-- Was it probably written in Rust, and what is the evidence?
+- Was it probably written in Rust, what is the evidence, and which crates
+  (with versions, when recorded) was it built from?
 - What is its SHA-256 fingerprint?
 
 RustLens only **reads** the file. It never executes the analyzed program.
@@ -25,6 +26,11 @@ RustLens only **reads** the file. It never executes the analyzed program.
   symbols and `DT_NEEDED` libraries, even when section headers are stripped;
   Mach-O linked dylibs, symbol table, and dyld export trie. Imports are
   grouped by library in the report.
+- **Crate extraction** — likely Rust crates and exact versions from Cargo
+  registry/cache paths, plus Cargo git checkouts, workspace
+  `crates/<name>/src` paths, standard-library paths, and demangled symbols.
+  Registry and symbol spellings are merged (`serde-json` = `serde_json`),
+  with evidence counts and sources for each crate.
 - **Container detection** — APK, JAR, ZIP, WebAssembly, PDF, PNG/JPEG/GIF,
   and gzip by magic bytes.
 - **String extraction** — ASCII and UTF-16LE, deduplicated with occurrence
@@ -81,6 +87,7 @@ rustlens app.exe --all-strings
 | `--min-string <n>` | Minimum string length to extract | `4` |
 | `--max-strings <n>` | Maximum strings to show | `80` |
 | `--max-symbols <n>` | Maximum imports/exports to show | `100` |
+| `--max-crates <n>` | Maximum Rust crates to show | `50` |
 | `--all-strings` | File order instead of most-informative first | off |
 | `--hex <n>` | Bytes of hex preview (`0` hides it) | `256` |
 | `-h`, `--help` | Show help | |
@@ -97,19 +104,19 @@ RustLens RE report
 ==================
 
 File:         ./target/release/rustlens
-Size:         650.4 KiB (666040 bytes)
-SHA-256:      212061368fe85e226bae5d2bc659e799db088edfcd03425d944068c020b674ce
-Entropy:      6.373 bits/byte (medium - typical of compiled code and mixed data)
+Size:         693.7 KiB (710320 bytes)
+SHA-256:      79b143b8b4a2370e2dbf16e8c4264c184295f61dcf5b97867fd3de77b01b98d0
+Entropy:      6.361 bits/byte (medium - typical of compiled code and mixed data)
 Format:       ELF 64-bit shared object / PIE executable
 Architecture: x86_64
-  entry point: 0x9f10
+  entry point: 0xbc30
   section headers: 33
 
 Sections
 --------
 name                         offset         size  entropy  flags
-.text                           0x6050       449963    6.341  AX PROGBITS
-.rodata                         0x74000        36056    6.269  A PROGBITS
+.text                        0x7050       482907    6.348  AX PROGBITS
+.rodata                     0x7d000        36776    6.281  A PROGBITS
 ...
 
 Libraries, imports, and exports
@@ -129,6 +136,15 @@ Rust indicators
 Score: 18 (likely a Rust binary)
   - Rust core library source path: library/core/src/num/flt2dec/strategy/grisu.rs
   - Demangled Rust symbols: std::sys_common::backtrace::__rust_begin_short_backtrace, std::rt::lang_start, ...
+
+Rust crates detected (13)
+-----------------------
+  core [rust-stdlib, symbol] (114 evidence)
+  std [rust-stdlib, symbol] (108 evidence)
+  alloc [rust-stdlib, symbol] (67 evidence)
+  rustlens_re [symbol] (32 evidence)
+  gimli [symbol] (28 evidence)
+  ...
 ```
 
 ## How it works
@@ -138,6 +154,7 @@ src/
   main.rs     CLI argument parsing and file handling
   lib.rs      Analysis pipeline, entropy, Rust indicators
   formats.rs  ELF / PE / Mach-O headers, sections, imports, exports
+  crates.rs   Rust crate name/version extraction from paths and symbols
   strings.rs  ASCII + UTF-16LE extraction, classification, demangling
   hash.rs     Dependency-free SHA-256
   report.rs   Text and JSON report rendering
@@ -159,6 +176,9 @@ RustLens is a **triage** tool, not a decompiler:
   Mach-O fat (multi-architecture) binaries are identified but their slices
   are not parsed yet.
 - String categories and the Rust score are explainable hints, not proof.
+  Crate versions are exact only when a Cargo registry/cache path recorded
+  them; symbol-only crates have no version, and a stripped binary may
+  reveal few or no crates.
   A stripped, packed, or obfuscated binary may show very little.
 - Entropy suggests packing/compression; it does not prove it.
 - Reports can contain secrets that were inside the analyzed file.
@@ -167,7 +187,7 @@ RustLens is a **triage** tool, not a decompiler:
 ## Roadmap
 
 - [x] Import/export tables and symbol listing for PE, ELF, and Mach-O
-- [ ] Crate-name extraction from Cargo registry paths
+- [x] Crate-name extraction from Cargo registry paths and symbols
 - [ ] YARA-style string rules (`--rules rules.txt`)
 - [ ] Diff mode: compare two versions of an app (`rustlens diff old new`)
 - [ ] x86/x86_64 disassembly of the entry point region
@@ -185,9 +205,10 @@ Do not use it to bypass licensing, DRM, or access controls.
 cargo test
 ```
 
-20 tests cover SHA-256 known answers, entropy bounds, string extraction and
+25 tests cover SHA-256 known answers, entropy bounds, string extraction and
 classification, symbol demangling, ELF/PE/Mach-O parsing including synthetic
-import/export tables, truncated-file safety, and the CLI end to end.
+import/export tables, crate extraction, truncated-file safety, and the CLI
+end to end.
 
 ## License
 
