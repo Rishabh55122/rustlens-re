@@ -267,6 +267,7 @@ pub fn to_hex(bytes: &[u8]) -> String {
 }
 
 /// Parse hex like `90 90`, `9090`, `0x90,0x90`, or `90-90`.
+#[allow(clippy::manual_is_multiple_of)]
 pub fn parse_hex(text: &str) -> Result<Vec<u8>, String> {
     let cleaned: String = text
         .replace("0x", "")

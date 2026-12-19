@@ -329,7 +329,7 @@ fn elf_vaddr_to_offset(segments: &[ElfSegment], vaddr: u64, data_len: usize) -> 
     usize::try_from(vaddr).ok().filter(|o| *o < data_len)
 }
 
-fn elf_slice<'a>(data: &'a [u8], offset: u64, size: u64) -> &'a [u8] {
+fn elf_slice(data: &[u8], offset: u64, size: u64) -> &[u8] {
     let start = usize::try_from(offset).unwrap_or(usize::MAX);
     if start >= data.len() {
         return &[];

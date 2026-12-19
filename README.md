@@ -1,5 +1,7 @@
 # RustLens 🔍
 
+[![CI](https://github.com/Rishabh55122/rustlens-re/actions/workflows/ci.yml/badge.svg)](https://github.com/Rishabh55122/rustlens-re/actions/workflows/ci.yml)
+
 A zero-dependency Rust CLI for **first-pass reverse-engineering triage** of
 binaries and app files.
 

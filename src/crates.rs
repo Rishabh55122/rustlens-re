@@ -257,10 +257,7 @@ fn crate_from_demangled(demangled: &str) -> Option<String> {
     let trimmed = demangled.trim_start_matches('<');
     let first = trimmed.split("::").next()?.trim();
     // Impl symbols look like `<alloc::vec::Vec<T> as core::fmt::Debug>`.
-    let first = first
-        .split(|c: char| matches!(c, '<' | '>' | ' ' | '(' | ')' | ','))
-        .next()?
-        .trim();
+    let first = first.split(['<', '>', ' ', '(', ')', ',']).next()?.trim();
     if valid_crate_name(first) {
         Some(first.to_string())
     } else {

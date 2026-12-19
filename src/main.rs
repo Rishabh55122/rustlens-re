@@ -2,7 +2,7 @@
 
 use std::env;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use rustlens_re::ai::{ask_openrouter, DEFAULT_MODEL};
@@ -290,7 +290,7 @@ fn parse_args(args: Vec<String>) -> ParseResult {
     }))
 }
 
-fn read_file(path: &PathBuf) -> Result<Vec<u8>, String> {
+fn read_file(path: &Path) -> Result<Vec<u8>, String> {
     let metadata = fs::metadata(path)
         .map_err(|error| format!("Cannot access '{}': {error}", path.display()))?;
     if metadata.is_dir() {
@@ -308,7 +308,7 @@ fn read_file(path: &PathBuf) -> Result<Vec<u8>, String> {
     fs::read(path).map_err(|error| format!("Cannot read '{}': {error}", path.display()))
 }
 
-fn default_patched_path(path: &PathBuf) -> PathBuf {
+fn default_patched_path(path: &Path) -> PathBuf {
     let stem = path
         .file_stem()
         .map(|s| s.to_string_lossy().to_string())
@@ -609,7 +609,7 @@ fn execute_patch(
     let mut report = String::new();
     if let Some(header) = &header {
         report.push_str(header);
-        report.push_str("\n");
+        report.push('\n');
     }
     report.push_str("RustLens patch report\n=====================\n\n");
     report.push_str(&format!("File: {}\n", path.display()));
